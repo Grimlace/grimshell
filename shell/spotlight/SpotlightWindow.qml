@@ -145,7 +145,17 @@ PanelWindow {
         width: Math.min(win.cfg.width ?? 640, win.width - 32)
         height: column.implicitHeight
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(win.height * 0.16)
+        // centred-ish while empty, glides up once there is a query
+        readonly property bool raised: Search.query.trim() !== ""
+        readonly property real idleY: win.height * (win.cfg.position ?? 0.4) - 27
+        readonly property real raisedY: win.height * (win.cfg.results_position ?? 0.16)
+        y: Math.round(Math.max(16, Math.min(raised ? raisedY : idleY, win.height - height - 24)))
+        Behavior on y {
+            NumberAnimation {
+                duration: Theme.durSlow
+                easing.type: Theme.easing
+            }
+        }
         opacity: win.wanted ? 1 : 0
         scale: win.wanted ? 1 : 0.96
         transformOrigin: Item.Top

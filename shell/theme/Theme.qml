@@ -14,7 +14,7 @@ import qs.services
 //   mode = "dark" | "light" | "auto", sync_system = true (set GTK/GNOME scheme too),
 //   colors = { primary = "blue", hover = "#ffffff10", … }  -- override any role/token
 //   font = "X" (one font for everything) or fonts = { ui, mono, clock }
-//   icons = "mono" | "color", radius = { sm, md, lg }, motion = { speed, spring }
+//   icons = "mono" | "color", radius = { sm, md, lg }, motion = { speed, fast, normal, slow, spring }
 Singleton {
     id: root
 
@@ -179,9 +179,9 @@ Singleton {
     // ---------------------------------------------------------------- motion
     readonly property real speed: cfg.motion?.speed ?? 1
     readonly property bool spring: cfg.motion?.spring ?? true
-    readonly property int durFast: 120 * speed
-    readonly property int durNormal: 220 * speed
-    readonly property int durSlow: 380 * speed
+    readonly property int durFast: (cfg.motion?.fast ?? 90) * speed
+    readonly property int durNormal: (cfg.motion?.normal ?? 160) * speed
+    readonly property int durSlow: (cfg.motion?.slow ?? 260) * speed
     // Springy curve for things that move/grow; plain curve for fades/colours.
     readonly property int springEasing: spring ? Easing.OutBack : Easing.OutCubic
     readonly property real springOvershoot: 1.25

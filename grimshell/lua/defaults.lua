@@ -14,7 +14,9 @@ return {
     icon_size = 16,
     icons = "mono",                     -- "mono" (tinted to the palette) | "color"
     radius = { sm = 7, md = 12, lg = 16 },
-    motion = { speed = 1.0, spring = true }, -- speed: 2 = twice as slow
+    -- animation durations in ms; speed multiplies all of them (0 = no animations,
+    -- 2 = twice as slow). spring = slight overshoot on things that move.
+    motion = { speed = 1.0, fast = 90, normal = 160, slow = 260, spring = true },
   },
 
   bar = {
@@ -69,6 +71,8 @@ return {
     default_category = "all", -- "all" | "apps" | "files" | "content"
     width = 640,
     max_height = 440,     -- results list
+    position = 0.4,       -- search box centre with nothing typed (fraction of screen height)
+    results_position = 0.16, -- card top once you type (it glides up)
   },
 
   control_center = {
