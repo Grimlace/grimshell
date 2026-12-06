@@ -74,8 +74,6 @@
               # headless preview harness (dev/headless): sway + grim, software rendering
               sway
               grim
-              wlrctl
-              wtype
             ];
 
             # Let qmlls resolve `import Quickshell` etc.

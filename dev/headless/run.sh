@@ -6,7 +6,8 @@
 #   dev/headless/run.sh <scenario.sh> [outdir]
 #
 # Scenario helpers: shot <name>, ipc <args…>, cursor <x> <y>, click [left|right|middle],
-#                   scroll <dy>, key <wtype args>, spawn <cmd…>, niri_action <action…>, wait_s <s>
+#                   scroll <notches>, key <combo…> (Escape, shift+Tab, ctrl+a …), text <string>,
+#                   spawn <cmd…>, niri_action <action…>, wait_s <s>
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 SCENARIO=$(realpath "$1")
@@ -19,7 +20,7 @@ export WORK SCENARIO OUT
 # isolation
 unset WAYLAND_DISPLAY DISPLAY NIRI_SOCKET SWAYSOCK HYPRLAND_INSTANCE_SIGNATURE
 export XDG_RUNTIME_DIR=$WORK
-[ -x "$ROOT/target/debug/vptr" ] || cargo build -q -p vptr --manifest-path "$ROOT/Cargo.toml"
+cargo build -q -p vinput -p grimshell --manifest-path "$ROOT/Cargo.toml"
 export GRIMSHELL_ROOT=$ROOT GRIMSHELL_LOG=$OUT/qs.log GRIMSHELL_SHELL=$ROOT/shell
 export PATH=$ROOT/target/debug:$PATH
 export GRIMSHELL_BIN=$ROOT/target/debug/grimshell GRIMSHELL_CONFIG_DIR=${GRIMSHELL_CONFIG_DIR:-$ROOT/dev/config}
@@ -61,25 +62,23 @@ dbus-run-session --config-file="$WORK/dbus.conf" -- bash -c '
   NIRI_SOCK=$(ls "$XDG_RUNTIME_DIR"/niri.wayland-*.sock 2>/dev/null | head -1)
   NIRI_WL=$(basename "$NIRI_SOCK" | sed -E "s/^niri\.(wayland-[0-9]+)\..*/\1/")
 
-  # persistent virtual pointer (see dev/vptr); helpers write commands to fd 7
-  mkfifo "$WORK/vptr"
-  "$GRIMSHELL_ROOT/target/debug/vptr" 1600 900 <"$WORK/vptr" >/dev/null 2>&1 &
-  exec 7>"$WORK/vptr"
-  # likewise keep a virtual keyboard alive so the seat always has one
-  wtype -s 86400000 >/dev/null 2>&1 &
-  KB=$!
-  trap "exec 7>&-; kill $KB $SWAY 2>/dev/null; wait $SWAY 2>/dev/null" EXIT
+  # persistent virtual pointer + keyboard (see dev/vinput); helpers write to fd 7
+  mkfifo "$WORK/vinput"
+  "$GRIMSHELL_ROOT/target/debug/vinput" 1600 900 <"$WORK/vinput" >"$WORK/vinput.log" 2>&1 &
+  exec 7>"$WORK/vinput"
+  trap "exec 7>&-; kill $SWAY 2>/dev/null; wait $SWAY 2>/dev/null" EXIT
 
   shot()   { sleep 0.4; grim -o HEADLESS-1 "$OUT/$1.png"; echo "shot: $OUT/$1.png"; }
   ipc()    { WAYLAND_DISPLAY=$NIRI_WL qs -p "$GRIMSHELL_ROOT/shell" ipc --any-display call "$@" || true; }
   cursor() { echo "move $1 $2" >&7; }
   click()  { echo "click ${1:-left}" >&7; }
   scroll() { echo "scroll $1" >&7; }   # notches, negative = up
-  key()    { wtype "$@"; }   # e.g. key -k Escape, key hello, key -M alt -k space
+  key()    { echo "key $*" >&7; }    # key Escape | key shift+Tab Down Down
+  text()   { echo "type $*" >&7; }   # types a string (US layout)
   spawn()  { (cd "$HOME" && WAYLAND_DISPLAY=$NIRI_WL NIRI_SOCKET=$NIRI_SOCK setsid "$@" >/dev/null 2>&1 &) }
   niri_action() { NIRI_SOCKET=$NIRI_SOCK niri msg action "$@"; }
   wait_s() { sleep "$1"; }
-  export -f shot ipc cursor click scroll key spawn niri_action wait_s
+  export -f shot ipc cursor click scroll key text spawn niri_action wait_s
   export OUT NIRI_WL NIRI_SOCK
 
   sleep 4 # let qs start
@@ -87,6 +86,6 @@ dbus-run-session --config-file="$WORK/dbus.conf" -- bash -c '
   bash -c "source \"$SCENARIO\""
 ' 
 status=$?
-cp "$WORK/sway.log" "$OUT/sway.log" 2>/dev/null || true
+cp "$WORK/sway.log" "$WORK/vinput.log" "$OUT/" 2>/dev/null || true
 rm -rf "$WORK"
 exit $status

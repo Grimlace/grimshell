@@ -16,6 +16,6 @@ cursor 1300 181
 click
 cursor 980 240
 wait_s 0.5
-key -k Escape
+key Escape
 wait_s 0.8
 shot cc-closed
