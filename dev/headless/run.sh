@@ -26,6 +26,8 @@ export GRIMSHELL_ROOT=$ROOT GRIMSHELL_LOG=$OUT/qs.log GRIMSHELL_SHELL=$ROOT/shel
 export PATH=$ROOT/target/debug:$PATH
 export GRIMSHELL_BIN=$ROOT/target/debug/grimshell GRIMSHELL_CONFIG_DIR=${GRIMSHELL_CONFIG_DIR:-$ROOT/dev/config}
 export GRIMSHELL_STATE_DIR=${GRIMSHELL_STATE_DIR:-$WORK/state}
+# calendar events and image cache stay in the temp dir too (override to test a warm cache)
+export GRIMSHELL_DATA_DIR=${GRIMSHELL_DATA_DIR:-$WORK/data} GRIMSHELL_CACHE_DIR=${GRIMSHELL_CACHE_DIR:-$WORK/cache}
 # software rendering only
 export WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman
 export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe

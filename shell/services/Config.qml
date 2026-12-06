@@ -26,6 +26,11 @@ Singleton {
     property bool ready: false
     // spotlight file/content results from the daemon (see services/Search.qml)
     signal searchResults(var msg)
+    // daemon replies for the calendar, world clocks and the image cache
+    signal calendarResults(var msg)
+    signal calendarChanged
+    signal zonesResults(var msg)
+    signal imageReady(var msg)
     property bool usingFallback: true
     // Last Lua error ({ stage, message }) or null.
     property var error: null
@@ -100,6 +105,18 @@ Singleton {
         case "search":
             root.searchResults(msg);
             break;
+        case "calendar":
+            root.calendarResults(msg);
+            break;
+        case "calendar_changed":
+            root.calendarChanged();
+            break;
+        case "zones":
+            root.zonesResults(msg);
+            break;
+        case "image":
+            root.imageReady(msg);
+            break;
         case "widget":
             root.widgetData = Object.assign({}, root.widgetData, { [msg.id]: msg.data });
             break;
@@ -110,6 +127,35 @@ Singleton {
         case "log":
             console.info(`[lua] ${msg.message}`);
             break;
+        }
+    }
+
+    // First frame: the last config the daemon saved (themes + state included), read
+    // synchronously, so the shell starts with the real settings, colours and
+    // wallpaper instead of fallbacks. The daemon's answer replaces it moments later.
+    readonly property string cacheDir: Quickshell.env("GRIMSHELL_CACHE_DIR") || ((Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/grimshell")
+    FileView {
+        id: snapshot
+        path: root.cacheDir + "/last-config.json"
+        blockLoading: true
+        printErrors: false
+    }
+    Component.onCompleted: {
+        if (ready)
+            return;
+        try {
+            const d = JSON.parse(snapshot.text());
+            if (d?.config) {
+                root.data = d.config;
+                root.locked = d.locked ?? [];
+                root.widgets = d.widgets ?? {};
+                root.events = d.events ?? [];
+                root.themes = d.themes ?? {};
+                root.state = d.state ?? {};
+                root.usingFallback = false;
+            }
+        } catch (e) {
+            // no snapshot yet (first run) or unreadable: fallbacks until the daemon answers
         }
     }
 

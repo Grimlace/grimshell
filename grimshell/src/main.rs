@@ -15,6 +15,8 @@
 //!   {"type":"error","stage":"settings|init|internal","message":"..."}
 //!   {"type":"log","level":"info|warn|error","message":"..."}
 
+mod calendar;
+mod images;
 mod json;
 mod matugen;
 mod runtime;
@@ -119,6 +121,9 @@ fn reload(paths: &Paths, current: &mut Option<Runtime>) {
         }
         rt.output["state"] = st;
         emit(json!({ "type": "config", "fallback": fallback, "data": rt.output }));
+        if !fallback {
+            snapshot(paths, &rt.output);
+        }
         rt.render_all();
         *current = Some(rt);
     }
@@ -218,6 +223,10 @@ fn handle_command(line: &str, paths: &Paths, runtime: &mut Option<Runtime>) {
             Some(key) => match state::set(paths, key, msg["value"].clone()) {
                 Ok(s) => {
                     emit(json!({ "type": "state", "data": s }));
+                    if let Some(rt) = runtime.as_mut() {
+                        rt.output["state"] = s.clone();
+                        snapshot(paths, &rt.output);
+                    }
                     // a new wallpaper re-themes when matugen follows it
                     if key == "wallpaper" {
                         if let Some(rt) = runtime.as_mut() {
@@ -247,6 +256,35 @@ fn handle_command(line: &str, paths: &Paths, runtime: &mut Option<Runtime>) {
                 .unwrap_or_else(|| vec![search::expand("~")]);
             search::request(roots, search::parse_request(&msg));
         }
+        // calendar / world clocks (see calendar.rs)
+        (Some("calendar"), rt) => {
+            let dir = calendar_dir(paths, rt);
+            watch_calendar(&dir);
+            let day = |k: &str| chrono::NaiveDate::parse_from_str(msg[k].as_str().unwrap_or(""), "%Y-%m-%d").ok();
+            match (day("from"), day("to")) {
+                (Some(from), Some(to)) => emit(json!({ "type": "calendar", "id": msg["id"], "events": calendar::query(&dir, from, to) })),
+                _ => log("warn", "calendar: from/to must be YYYY-MM-DD"),
+            }
+        }
+        (Some("calendar_save"), rt) => {
+            let dir = calendar_dir(paths, rt);
+            if let Err(e) = calendar::save(&dir, &msg) {
+                emit(json!({ "type": "error", "stage": "calendar", "message": e }));
+            }
+            watch_calendar(&dir);
+        }
+        (Some("calendar_delete"), rt) => {
+            let dir = calendar_dir(paths, rt);
+            if let Err(e) = calendar::delete(&dir, msg["uid"].as_str().unwrap_or("")) {
+                emit(json!({ "type": "error", "stage": "calendar", "message": e }));
+            }
+        }
+        (Some("zones"), _) => {
+            let names: Vec<String> = msg["zones"].as_array().map(|a| a.iter().filter_map(|z| z.as_str().map(String::from)).collect()).unwrap_or_default();
+            emit(json!({ "type": "zones", "id": msg["id"], "zones": calendar::zones(&names) }));
+        }
+        // scaled wallpaper / thumbnail copies (see images.rs)
+        (Some("image"), _) => images::request(&paths.cache, &msg),
         (Some("render"), Some(rt)) => rt.render(id),
         (Some("input"), Some(rt)) => rt.input(id, msg["button"].as_str().unwrap_or("left")),
         (Some("event"), Some(rt)) => {
@@ -338,5 +376,61 @@ fn main() -> Result<()> {
         Some(_) => bail!(
             "usage: grimshell [daemon|dump|init|paths|themes|ipc <target> <function> [args…]]"
         ),
+    }
+}
+
+/// calendar.dir from the config, else $XDG_DATA_HOME/grimshell/calendar
+fn calendar_dir(paths: &Paths, rt: Option<&Runtime>) -> PathBuf {
+    rt.and_then(|rt| rt.output["config"]["calendar"]["dir"].as_str().map(String::from))
+        .map(|d| matugen::expand(&d))
+        .unwrap_or_else(|| paths.data.join("calendar"))
+}
+
+/// Tell the shell when calendar files change (edited elsewhere, synced, ours).
+fn watch_calendar(dir: &std::path::Path) {
+    use std::sync::Mutex;
+    static WATCH: Mutex<Option<(PathBuf, notify::RecommendedWatcher)>> = Mutex::new(None);
+    let mut w = WATCH.lock().unwrap();
+    if w.as_ref().is_some_and(|(d, _)| d == dir) {
+        return;
+    }
+    let _ = std::fs::create_dir_all(dir);
+    let last = Mutex::new(Instant::now() - Duration::from_secs(1));
+    let watcher = notify::recommended_watcher(move |res: notify::Result<notify::Event>| {
+        let Ok(ev) = res else { return };
+        if ev.kind.is_access() || !ev.paths.iter().any(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("ics"))) {
+            return;
+        }
+        let mut l = last.lock().unwrap();
+        if l.elapsed() > Duration::from_millis(150) {
+            *l = Instant::now();
+            // let a burst of writes settle before the shell re-reads
+            std::thread::spawn(|| {
+                std::thread::sleep(Duration::from_millis(150));
+                emit(json!({ "type": "calendar_changed" }));
+            });
+        }
+    });
+    match watcher {
+        Ok(mut wt) => {
+            if wt.watch(dir, notify::RecursiveMode::NonRecursive).is_ok() {
+                *w = Some((dir.to_path_buf(), wt));
+            }
+        }
+        Err(e) => log("warn", format!("watching {}: {e}", dir.display())),
+    }
+}
+
+/// The last good config (with themes and state) for the shell's first frame:
+/// it reads this synchronously at startup instead of drawing with fallbacks
+/// until the daemon answers. $XDG_CACHE_HOME/grimshell/last-config.json
+fn snapshot(paths: &Paths, output: &serde_json::Value) {
+    let path = paths.cache.join("last-config.json");
+    let tmp = path.with_extension("json.tmp");
+    let res = std::fs::create_dir_all(&paths.cache)
+        .and_then(|_| std::fs::write(&tmp, output.to_string()))
+        .and_then(|_| std::fs::rename(&tmp, &path));
+    if let Err(e) = res {
+        log("warn", format!("writing {}: {e}", path.display()));
     }
 }

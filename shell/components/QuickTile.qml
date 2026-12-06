@@ -33,12 +33,13 @@ Item {
         }
     }
     Row {
-        anchors.left: parent.left
-        anchors.leftMargin: 10
+        // icon-only or label-only tiles are centred
+        x: root.icon === "" || root.label === "" ? Math.round((root.width - width) / 2) : 10
         anchors.verticalCenter: parent.verticalCenter
         spacing: 8
         MaterialIcon {
             icon: root.icon
+            visible: root.icon !== ""
             size: 17
             filled: root.on
             color: root.on ? Theme.primary : root.hovered ? Theme.text : Theme.ink
@@ -46,6 +47,7 @@ Item {
         }
         Text {
             text: root.label
+            visible: root.label !== ""
             color: root.on || root.hovered ? Theme.text : Theme.textDim
             font.family: Theme.fontUi
             font.pixelSize: Theme.fontSizeSmall

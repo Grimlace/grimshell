@@ -88,6 +88,17 @@ return {
     tabs = { "calendar", "clock", "media", "wallpapers" },
     width = 780,
     height = 500,
+    clock = {
+      zones = { "UTC", "America/New_York", "Europe/Madrid", "Asia/Tokyo" }, -- IANA names
+      timers = { 1, 5, 25 },       -- timer presets, minutes
+    },
+  },
+
+  calendar = {
+    dir = nil,          -- folder of .ics files; nil = ~/.local/share/grimshell/calendar
+                        -- (any .ics works, e.g. exports; events made here are one file each)
+    week_start = 1,     -- 1 = Monday, 0 = Sunday
+    upcoming_days = 30, -- how far the "Upcoming" list looks ahead
   },
 
   spotlight = {
@@ -133,10 +144,6 @@ return {
     device = nil,     -- brightnessctl device (nil = first backlight)
     step = 0.05,
     min = 0.01,
-  },
-
-  calendar = {
-    week_start = "monday",
   },
 
   powermenu = {

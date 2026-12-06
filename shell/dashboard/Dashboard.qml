@@ -22,6 +22,9 @@ PanelWindow {
 
     // pages that exist so far, in the configured order
     readonly property var pages: ({
+            calendar: { label: "Calendar", component: calendarPage },
+            clock: { label: "Clock", component: clockPage },
+            media: { label: "Media", component: mediaPage },
             wallpapers: { label: "Wallpapers", component: wallpapersPage }
         })
     readonly property var tabs: (cfg.tabs ?? ["calendar", "clock", "media", "wallpapers"]).filter(t => pages[t] !== undefined)
@@ -34,6 +37,12 @@ PanelWindow {
         const i = tabs.indexOf(name);
         if (i >= 0)
             tab = i;
+    }
+
+    // `grimshell ipc dashboard open <tab>`
+    onWantedChanged: if (wanted && Shell.dashboardTab !== "") {
+        showTab(Shell.dashboardTab);
+        Shell.dashboardTab = "";
     }
 
     visible: wanted || card.opacity > 0.01
@@ -244,6 +253,18 @@ PanelWindow {
         }
     }
 
+    Component {
+        id: calendarPage
+        CalendarPage {}
+    }
+    Component {
+        id: clockPage
+        ClockPage {}
+    }
+    Component {
+        id: mediaPage
+        MediaPage {}
+    }
     Component {
         id: wallpapersPage
         WallpapersPage {

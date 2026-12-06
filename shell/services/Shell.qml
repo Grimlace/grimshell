@@ -12,6 +12,8 @@ Singleton {
 
     property string open: ""
     property var screen: null
+    // tab to show when the dashboard opens next (IPC: dashboard open <tab>)
+    property string dashboardTab: ""
 
     function isOpen(name: string, scr): bool {
         return open === name && (scr === undefined || screen === null || scr === screen);
@@ -49,6 +51,22 @@ Singleton {
     function setFlag(name: string, on: bool) {
         Config.setState(name, on);
         Config.emit(name, { on: on });
+    }
+
+    IpcHandler {
+        target: "dashboard"
+
+        // calendar | clock | media | wallpapers
+        function open(tab: string): void {
+            root.dashboardTab = tab;
+            root.show("dashboard");
+        }
+        function toggle(tab: string): void {
+            if (root.open === "dashboard")
+                root.close();
+            else
+                open(tab);
+        }
     }
 
     IpcHandler {
