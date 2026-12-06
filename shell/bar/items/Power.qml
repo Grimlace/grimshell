@@ -3,6 +3,7 @@ import qs.services
 import qs.theme
 import qs.components
 
+// Left: power menu (drops down from here) · Right: lock.
 BarButton {
     id: root
 
@@ -10,10 +11,16 @@ BarButton {
     required property var bar
 
     tooltip: "Power"
-    onClicked: button => Shell.toggle(button === "right" ? "lock" : "powermenu", root.bar?.screen)
+    active: Shell.isOpen("powermenu", root.bar?.screen)
+    onClicked: button => {
+        if (button === "right")
+            return Shell.toggle("lock", root.bar?.screen);
+        const p = root.mapToItem(null, 0, 0);
+        Shell.toggle("powermenu", root.bar?.screen, { x: p.x, w: root.width, bottom: Config.bar.position === "bottom" });
+    }
 
     MaterialIcon {
         icon: "power_settings_new"
-        color: root.hovered ? Theme.error : Theme.ink
+        color: root.hovered || root.active ? Theme.error : Theme.ink
     }
 }

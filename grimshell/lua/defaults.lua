@@ -161,8 +161,21 @@ return {
   },
 
   powermenu = {
+    -- order shown; also available: "hibernate"
     actions = { "lock", "suspend", "logout", "reboot", "poweroff" },
-    keys = { lock = "l", suspend = "s", logout = "e", reboot = "r", poweroff = "p" },
+    -- one key runs the action straight away (no Enter needed)
+    keys = { lock = "l", suspend = "s", hibernate = "h", logout = "e", reboot = "r", poweroff = "p" },
+    -- actions that need a second press (key or click) to run, e.g. { "poweroff", "reboot" }
+    confirm = {},
+    commands = {
+      lock = { "loginctl", "lock-session" },
+      suspend = { "systemctl", "suspend" },
+      hibernate = { "systemctl", "hibernate" },
+      logout = { "niri", "msg", "action", "quit", "--skip-confirmation" },
+      reboot = { "systemctl", "reboot" },
+      poweroff = { "systemctl", "poweroff" },
+    },
+    width = 260,
   },
 
   lock = {

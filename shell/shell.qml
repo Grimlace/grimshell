@@ -7,6 +7,7 @@ import qs.controlcenter
 import qs.dashboard
 import qs.notifications
 import qs.osd
+import qs.powermenu
 import qs.spotlight
 import qs.services
 import qs.wallpaper
@@ -70,6 +71,12 @@ ShellRoot {
             LazyLoader {
                 activeAsync: true
                 NotificationCenter {
+                    modelData: perScreen.modelData
+                }
+            }
+            LazyLoader {
+                activeAsync: true
+                PowerMenu {
                     modelData: perScreen.modelData
                 }
             }

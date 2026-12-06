@@ -14,19 +14,23 @@ Singleton {
     property var screen: null
     // tab to show when the dashboard opens next (IPC: dashboard open <tab>)
     property string dashboardTab: ""
+    // where the open panel was opened from (a bar button: { x, w, bottom } in
+    // screen coordinates), or null for keyboard / IPC. Passed to show() / toggle().
+    property var origin: null
 
     function isOpen(name: string, scr): bool {
         return open === name && (scr === undefined || screen === null || scr === screen);
     }
-    function show(name: string, scr) {
+    function show(name: string, scr, from) {
+        origin = from ?? null;
         screen = scr ?? Quickshell.screens.find(s => s.name === Niri.focusedWorkspace?.output) ?? Quickshell.screens[0] ?? null;
         open = name;
     }
-    function toggle(name: string, scr) {
+    function toggle(name: string, scr, from) {
         if (open === name && (scr === undefined || scr === screen))
             close();
         else
-            show(name, scr);
+            show(name, scr, from);
     }
     function close() {
         open = "";
