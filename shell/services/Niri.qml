@@ -48,6 +48,16 @@ Singleton {
     function focusWorkspaceRelative(delta: int) {
         action(delta > 0 ? { FocusWorkspaceDown: {} } : { FocusWorkspaceUp: {} });
     }
+    // next / previous workspace on one monitor (the bar's), not the focused one
+    function focusWorkspaceOn(output: string, delta: int) {
+        const list = workspacesOn(output);
+        if (list.length === 0)
+            return focusWorkspaceRelative(delta);
+        const i = list.findIndex(w => w.is_active);
+        const t = list[Math.max(0, Math.min(list.length - 1, i + delta))];
+        if (t && (t.id !== list[i]?.id || !list[i]?.is_focused))
+            focusWorkspace(t.id);
+    }
     function focusWindow(id: int) {
         action({ FocusWindow: { id: id } });
     }

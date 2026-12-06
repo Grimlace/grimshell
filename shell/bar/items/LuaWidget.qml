@@ -21,6 +21,7 @@ BarButton {
         if (meta.clickable)
             Config.widgetInput(item.id, button);
     }
+    scrollable: meta.scrollable === true
     onScrolled: dir => {
         if (meta.scrollable)
             Config.widgetInput(item.id, dir > 0 ? "scroll_up" : "scroll_down");
@@ -33,6 +34,7 @@ BarButton {
             visible: !!root.rendered?.icon
             anchors.verticalCenter: parent.verticalCenter
             icon: root.rendered?.icon ?? ""
+            size: Theme.barIconSize
             color: root.fg
         }
         Text {
@@ -41,7 +43,7 @@ BarButton {
             text: root.rendered?.text ?? ""
             color: root.fg
             font.family: Theme.fontUi
-            font.pixelSize: Theme.fontSize
+            font.pixelSize: Theme.barFontSize
         }
     }
 }

@@ -57,6 +57,28 @@ PanelWindow {
             color: Theme.line
         }
 
+        // wheel on empty bar space: bar.scroll = "workspaces" (default) | "volume" | "none".
+        // Touchpads send small steps; they add up to one notch (120) per switch.
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.NoButton
+            property real acc: 0
+            onWheel: w => {
+                const mode = panel.cfg.scroll ?? "workspaces";
+                if (mode === "none")
+                    return;
+                acc += w.angleDelta.y !== 0 ? w.angleDelta.y : -w.angleDelta.x;
+                if (Math.abs(acc) < 120)
+                    return;
+                const dir = acc > 0 ? 1 : -1;
+                acc = 0;
+                if (mode === "volume")
+                    Audio.changeVolume(dir);
+                else
+                    Niri.focusWorkspaceOn(panel.screen?.name ?? "", -dir);
+            }
+        }
+
         Item {
             id: content
             anchors {

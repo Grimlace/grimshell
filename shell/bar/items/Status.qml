@@ -28,6 +28,7 @@ BarButton {
         else
             Shell.toggle("controlcenter", root.bar?.screen);
     }
+    scrollable: true
     onScrolled: dir => Audio.changeVolume(dir)
 
     Row {
@@ -43,11 +44,12 @@ BarButton {
                 readonly property color fg: isBattery && Battery.low ? Theme.error : root.hovered ? Theme.text : Theme.ink
 
                 visible: !isBattery || Battery.present
-                width: isBattery ? batteryRow.implicitWidth : Theme.iconSize
-                height: Theme.iconSize
+                width: isBattery ? batteryRow.implicitWidth : Theme.barIconSize
+                height: Theme.barIconSize
 
                 MaterialIcon {
                     visible: !part.isBattery
+                    size: Theme.barIconSize
                     anchors.centerIn: parent
                     icon: ({
                             network: Network.icon,
@@ -74,7 +76,7 @@ BarButton {
                         text: `${Math.round(Battery.percent)}%`
                         color: part.fg
                         font.family: Theme.fontMono
-                        font.pixelSize: Theme.fontSizeTiny + 0.5
+                        font.pixelSize: Theme.barFontSize - 2.5
                         font.weight: Font.DemiBold
                         font.features: ({ "tnum": 1 })
                     }

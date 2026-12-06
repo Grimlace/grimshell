@@ -28,7 +28,8 @@ BarButton {
     padX: 10
     clickable: false
     hoverEnabled: false
-    onScrolled: dir => Niri.focusWorkspaceRelative(-dir)
+    scrollable: true
+    onScrolled: dir => Niri.focusWorkspaceOn(root.output, -dir)
 
     Row {
         spacing: 6

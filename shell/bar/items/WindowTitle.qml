@@ -23,7 +23,7 @@ Row {
         visible: root.opts.show_icon !== false
         anchors.verticalCenter: parent.verticalCenter
         appId: root.win?.app_id ?? ""
-        size: 16
+        size: Theme.barIconSize
     }
 
     Text {
@@ -33,6 +33,6 @@ Row {
         elide: Text.ElideRight
         color: Theme.textDim
         font.family: Theme.fontUi
-        font.pixelSize: Theme.fontSize
+        font.pixelSize: Theme.barFontSize
     }
 }

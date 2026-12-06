@@ -13,6 +13,8 @@ Item {
     property bool hoverEnabled: true
     property bool clickable: true
     property string tooltip: ""
+    // false: the wheel passes through to the bar (bar.scroll)
+    property bool scrollable: false
     readonly property bool hovered: hover.hovered
     readonly property bool islands: Config.bar.items_style === "islands"
 
@@ -46,7 +48,13 @@ Item {
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
         cursorShape: root.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: e => root.clicked(e.button === Qt.RightButton ? "right" : e.button === Qt.MiddleButton ? "middle" : "left")
-        onWheel: w => root.scrolled(w.angleDelta.y > 0 ? 1 : -1)
+        onWheel: w => {
+            if (!root.scrollable) {
+                w.accepted = false;
+                return;
+            }
+            root.scrolled(w.angleDelta.y > 0 ? 1 : -1);
+        }
     }
 
     HoverHandler {

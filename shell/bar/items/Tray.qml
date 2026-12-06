@@ -10,7 +10,7 @@ Row {
 
     required property var item
     required property var bar
-    readonly property int iconSize: item.icon_size ?? Config.data.tray?.icon_size ?? 16
+    readonly property int iconSize: item.icon_size ?? Config.data.tray?.icon_size ?? Theme.barIconSize
 
     readonly property bool shown: SystemTray.items.values.length > 0
     spacing: 2
@@ -40,6 +40,7 @@ Row {
                 else
                     modelData.activate();
             }
+            scrollable: true
             onScrolled: dir => modelData.scroll(dir * 120, false)
 
             ThemedIcon {

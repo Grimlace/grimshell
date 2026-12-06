@@ -23,6 +23,7 @@ BarButton {
     }
 
     MaterialIcon {
+        size: Theme.barIconSize
         icon: Notifs.dnd ? "notifications_off" : "notifications"
         filled: Notifs.unread > 0
         color: Notifs.dnd ? Theme.textFaint : Theme.ink

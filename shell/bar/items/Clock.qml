@@ -23,7 +23,7 @@ BarButton {
         text: Strftime.format(root.fmt, clock.date, root.localeName)
         color: Theme.text
         font.family: Theme.font(root.item.font ?? Config.clock.font ?? "clock")
-        font.pixelSize: Theme.fontSize - 0.5
+        font.pixelSize: Theme.barFontSize - 0.5
         font.weight: Font.Medium
         font.features: ({ "tnum": 1 })
     }

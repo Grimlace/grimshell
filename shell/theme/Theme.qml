@@ -192,6 +192,9 @@ Singleton {
     readonly property real fontSizeSmall: fontSize - 1.5
     readonly property real fontSizeTiny: fontSize - 3
     readonly property real iconSize: cfg.icon_size ?? 16
+    // the bar can have its own sizes: bar.font_size / bar.icon_size (nil = the ones above)
+    readonly property real barFontSize: Config.bar.font_size ?? fontSize
+    readonly property real barIconSize: Config.bar.icon_size ?? iconSize
     // A font role name ("ui" | "mono" | "clock") or a family name -> family.
     function font(ref: string): string {
         return ({ ui: fontUi, mono: fontMono, clock: fontClock })[ref] ?? ref;
