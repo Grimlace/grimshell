@@ -54,6 +54,70 @@ Item {
             font.pixelSize: Theme.fontSize
         }
 
+        // weather: now, then the next days (weather.enabled = false hides it)
+        RowLayout {
+            id: weatherRow
+            visible: Weather.enabled && Weather.ready
+            Layout.fillWidth: true
+            Layout.topMargin: 12
+            spacing: 8
+            Component.onCompleted: Weather.users++
+            Component.onDestruction: Weather.users--
+
+            MaterialIcon {
+                icon: Weather.icon
+                size: 26
+                color: Theme.primary
+            }
+            ColumnLayout {
+                spacing: 0
+                Text {
+                    text: `${Weather.deg(Weather.temp)}  ${Weather.text}`
+                    color: Theme.text
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.fontSize
+                    font.weight: Font.DemiBold
+                }
+                Text {
+                    text: [Weather.place, `feels ${Weather.deg(Weather.feels)}`].filter(s => s).join(" · ")
+                    color: Theme.textMuted
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.fontSizeSmall
+                }
+            }
+            Item {
+                Layout.fillWidth: true
+            }
+            Repeater {
+                model: Weather.days.slice(1, 5)
+                delegate: ColumnLayout {
+                    required property var modelData
+                    spacing: 0
+                    Layout.leftMargin: 4
+                    Text {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: Strftime.format("%a", modelData.date, Config.clock.locale ?? "")
+                        color: Theme.textFaint
+                        font.family: Theme.fontMono
+                        font.pixelSize: Theme.fontSizeTiny + 0.5
+                    }
+                    MaterialIcon {
+                        Layout.alignment: Qt.AlignHCenter
+                        icon: Weather.iconFor(modelData.code, true)
+                        size: 17
+                        color: Theme.ink
+                    }
+                    Text {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: `${Math.round(modelData.max)}°/${Math.round(modelData.min)}°`
+                        color: Theme.textMuted
+                        font.family: Theme.fontMono
+                        font.pixelSize: Theme.fontSizeTiny + 0.5
+                    }
+                }
+            }
+        }
+
         Text {
             Layout.topMargin: 20
             Layout.bottomMargin: 6
@@ -146,6 +210,47 @@ Item {
                 color: Theme.textFaint
                 font.family: Theme.fontUi
                 font.pixelSize: Theme.fontSizeSmall
+            }
+        }
+
+        // now playing + its volume (dashboard.calendar_media = false hides it)
+        MediaCard {
+            visible: Media.active && Config.data.dashboard?.calendar_media !== false
+            Layout.fillWidth: true
+            Layout.topMargin: 8
+        }
+        RowLayout {
+            visible: Media.active && Media.hasVolume && Config.data.dashboard?.calendar_media !== false
+            Layout.fillWidth: true
+            Layout.topMargin: 4
+            Layout.leftMargin: 10
+            Layout.rightMargin: 8
+            spacing: 10
+            MaterialIcon {
+                icon: Media.stream?.audio?.muted ? "volume_off" : "volume_up"
+                size: 17
+                color: Media.stream?.audio?.muted ? Theme.error : Theme.ink
+                MouseArea {
+                    anchors.fill: parent
+                    enabled: Media.stream !== null
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Audio.toggleNodeMute(Media.stream)
+                }
+            }
+            Slider {
+                Layout.fillWidth: true
+                value: Media.volume / Math.max(1, Audio.maxVolume)
+                muted: Media.stream?.audio?.muted ?? false
+                onMoved: v => Media.setVolume(v * Math.max(1, Audio.maxVolume))
+                onScrolled: d => Media.setVolume(Media.volume + d * Audio.step)
+            }
+            Text {
+                Layout.preferredWidth: 26
+                horizontalAlignment: Text.AlignRight
+                text: Math.round(Media.volume * 100)
+                color: Theme.textMuted
+                font.family: Theme.fontMono
+                font.pixelSize: Theme.fontSizeTiny + 1
             }
         }
     }
