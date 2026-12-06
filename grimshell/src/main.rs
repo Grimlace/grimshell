@@ -343,13 +343,20 @@ fn dump(paths: &Paths) -> Result<()> {
 /// lists targets. The shell is found via $GRIMSHELL_SHELL (a path, used by the
 /// dev session) or as the Quickshell config named "grimshell"
 /// (~/.config/quickshell/grimshell).
-fn ipc(args: Vec<String>) -> Result<()> {
-    use std::os::unix::process::CommandExt;
+/// `qs` aimed at this shell: $GRIMSHELL_SHELL (a checkout or the installed
+/// copy) or the Quickshell config named "grimshell".
+fn qs() -> std::process::Command {
     let mut cmd = std::process::Command::new("qs");
     match std::env::var_os("GRIMSHELL_SHELL").filter(|p| !p.is_empty()) {
         Some(path) => cmd.arg("-p").arg(path),
         None => cmd.args(["-c", "grimshell"]),
     };
+    cmd
+}
+
+fn ipc(args: Vec<String>) -> Result<()> {
+    use std::os::unix::process::CommandExt;
+    let mut cmd = qs();
     cmd.arg("ipc");
     match args.first().map(String::as_str) {
         None | Some("show") => cmd.arg("show"),
@@ -360,6 +367,30 @@ fn ipc(args: Vec<String>) -> Result<()> {
         Some(_) => cmd.arg("call").args(&args),
     };
     Err(cmd.exec()).context("running qs (is quickshell installed?)")
+}
+
+/// Start the shell (for niri: spawn-at-startup "grimshell" "run").
+fn run() -> Result<()> {
+    use std::os::unix::process::CommandExt;
+    Err(qs().exec()).context("running qs (is quickshell installed?)")
+}
+
+/// Open the settings window (the "Grimshell Settings" app), optionally on a page.
+fn open_settings(page: Option<String>) -> Result<()> {
+    let ok = qs()
+        .args(["ipc", "call", "settings", "open", &page.unwrap_or_default()])
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status()
+        .is_ok_and(|s| s.success());
+    if !ok {
+        let msg = "grimshell isn't running. Start it with `grimshell run` (e.g. spawn-at-startup in niri).";
+        let _ = std::process::Command::new("notify-send")
+            .args(["-a", "grimshell", "Grimshell Settings", msg])
+            .status();
+        bail!("{msg}");
+    }
+    Ok(())
 }
 
 fn main() -> Result<()> {
@@ -384,9 +415,11 @@ fn main() -> Result<()> {
             Ok(())
         }
         Some("ipc") => ipc(std::env::args().skip(2).collect()),
+        Some("run") => run(),
+        Some("settings") => open_settings(std::env::args().nth(2)),
         Some("search") => search::cli(&std::env::args().skip(2).collect::<Vec<_>>()),
         Some(_) => bail!(
-            "usage: grimshell [daemon|dump|init|paths|themes|ipc <target> <function> [args…]]"
+            "usage: grimshell [run|settings [page]|daemon|dump|init|paths|themes|ipc <target> <function> [args…]]"
         ),
     }
 }

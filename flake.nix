@@ -17,6 +17,91 @@
       forAll = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system} system);
     in
     {
+      # The installable shell: `grimshell` (helper + launcher), the QML in
+      # share/grimshell/shell, and a "Grimshell Settings" app.
+      #   start it from niri:  spawn-at-startup "grimshell" "run"
+      packages = forAll (
+        pkgs: system:
+        let
+          inherit (pkgs) lib;
+          qs = quickshell.packages.${system}.default;
+          fontsConf = pkgs.writeText "grimshell-fonts.conf" ''
+            <?xml version="1.0"?>
+            <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+            <fontconfig>
+              <include ignore_missing="yes">/etc/fonts/fonts.conf</include>
+              <dir>${pkgs.inter}/share/fonts</dir>
+              <dir>${pkgs.material-symbols}/share/fonts</dir>
+            </fontconfig>
+          '';
+          pages = {
+            theme = "Theme";
+            style = "Style";
+            bar = "Bar";
+            wallpaper = "Wallpaper";
+            notifications = "Notifications";
+            power = "Power and lock";
+          };
+          settingsApp = pkgs.makeDesktopItem {
+            name = "grimshell-settings";
+            desktopName = "Grimshell Settings";
+            genericName = "Desktop settings";
+            comment = "Theme, bar, wallpaper, notifications and the rest of grimshell";
+            exec = "grimshell settings";
+            icon = "grimshell-settings";
+            categories = [ "Settings" "DesktopSettings" ];
+            keywords = [ "grimshell" "bar" "theme" "appearance" "wallpaper" "panel" "transparency" "lock" ];
+            startupNotify = false;
+            actions = lib.mapAttrs (page: label: {
+              name = label;
+              exec = "grimshell settings ${page}";
+            }) pages;
+          };
+          grimshell = pkgs.rustPlatform.buildRustPackage {
+            pname = "grimshell";
+            version = "0.1.0";
+            src = lib.fileset.toSource {
+              root = ./.;
+              fileset = lib.fileset.unions [
+                ./Cargo.toml
+                ./Cargo.lock
+                ./grimshell
+                ./dev/vinput # workspace member (not installed)
+                ./examples
+                ./shell
+                ./assets
+              ];
+            };
+            cargoLock.lockFile = ./Cargo.lock;
+            cargoBuildFlags = [ "-p" "grimshell" ];
+            doCheck = false;
+            nativeBuildInputs = with pkgs; [ pkg-config makeWrapper copyDesktopItems ];
+            buildInputs = with pkgs; [ openssl libgit2 ];
+            env.LIBGIT2_NO_VENDOR = "1";
+            desktopItems = [ settingsApp ];
+            postInstall = ''
+              mkdir -p $out/share/grimshell
+              cp -r shell $out/share/grimshell/shell
+              install -Dm644 assets/grimshell-settings.svg $out/share/icons/hicolor/scalable/apps/grimshell-settings.svg
+              wrapProgram $out/bin/grimshell \
+                --set-default GRIMSHELL_SHELL $out/share/grimshell/shell \
+                --set-default FONTCONFIG_FILE ${fontsConf} \
+                --prefix PATH : ${lib.makeBinPath [ qs ]} \
+                --suffix PATH : ${lib.makeBinPath (with pkgs; [ zenity libnotify brightnessctl ])}
+            '';
+            meta = {
+              description = "Personal Quickshell desktop shell for niri";
+              mainProgram = "grimshell";
+              platforms = lib.platforms.linux;
+            };
+          };
+        in
+        {
+          inherit grimshell;
+          default = grimshell;
+        }
+      );
+
       devShells = forAll (
         pkgs: system:
         let
