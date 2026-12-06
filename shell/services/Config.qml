@@ -1,0 +1,133 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// Bridge to qsd: runs the Lua config and exposes the resulting tree.
+// Everything in the shell reads settings from here, e.g. Config.bar.height.
+Singleton {
+    id: root
+
+    // Full config object from qsd (settings.lua + init.lua merged over defaults).
+    property var data: fallback
+    // Dotted paths changed by init.lua (the settings GUI shows these as locked).
+    property var locked: []
+    // Custom Lua widgets: { id: { interval, clickable, scrollable } }
+    property var widgets: ({})
+    // Latest render of each Lua widget: { id: { text, icon, color, tooltip, visible } }
+    property var widgetData: ({})
+    // Event names Lua subscribed to with qs.on(); only these are forwarded.
+    property var events: []
+    // Resolved colour themes { dark: {name, mode, colors, palette}, light: {…} }
+    property var themes: ({})
+    // Runtime state (state.json): survives restarts, not part of the config.
+    property var state: ({})
+    property bool ready: false
+    property bool usingFallback: true
+    // Last Lua error ({ stage, message }) or null.
+    property var error: null
+
+    readonly property var bar: data.bar ?? fallback.bar
+    readonly property var theme: data.theme ?? fallback.theme
+    readonly property var clock: data.clock ?? fallback.clock
+    readonly property var workspaces: data.workspaces ?? fallback.workspaces
+
+    function isLocked(path: string): bool {
+        return locked.some(p => p === path || path.startsWith(p + "."));
+    }
+
+    function send(msg) {
+        if (proc.running)
+            proc.write(JSON.stringify(msg) + "\n");
+    }
+
+    function reload() {
+        send({ type: "reload" });
+    }
+
+    // Forward a shell event to Lua hooks (only if init.lua listens for it).
+    function emit(name: string, data) {
+        if (events.includes(name))
+            send({ type: "event", name: name, data: data ?? null });
+    }
+
+    // Persist a runtime state value (null removes it).
+    function setState(key: string, value) {
+        root.state = Object.assign({}, root.state, { [key]: value });
+        send({ type: "set_state", key: key, value: value ?? null });
+    }
+
+    // Click/scroll on a Lua widget. button: left/middle/right/scroll_up/scroll_down
+    function widgetInput(id: string, button: string) {
+        send({ type: "input", id: id, button: button });
+    }
+
+    // Minimal config used until qsd answers (or if it cannot start at all).
+    readonly property var fallback: ({
+            theme: { palette: "catppuccin-mocha", mode: "dark", colors: {}, icons: "mono" },
+            bar: { style: "full", items_style: "plain", position: "top", height: 34, margin: 0, radius: 0, padding: 10, spacing: 4, left: [], center: [{ id: "clock" }], right: [] },
+            clock: { format: "%d/%m/%Y  %H:%M", tooltip_format: "%A, %d %B %Y" },
+            workspaces: { show_empty: true, hover_preview: true }
+        })
+
+    function handle(line: string) {
+        let msg;
+        try {
+            msg = JSON.parse(line);
+        } catch (e) {
+            console.warn("[qsd] non-JSON output:", line);
+            return;
+        }
+        switch (msg.type) {
+        case "config":
+            root.data = msg.data.config;
+            root.locked = msg.data.locked ?? [];
+            root.widgets = msg.data.widgets ?? {};
+            root.events = msg.data.events ?? [];
+            root.themes = msg.data.themes ?? {};
+            root.state = msg.data.state ?? {};
+            root.usingFallback = msg.fallback;
+            if (!msg.fallback)
+                root.error = null;
+            root.ready = true;
+            break;
+        case "state":
+            root.state = msg.data;
+            break;
+        case "widget":
+            root.widgetData = Object.assign({}, root.widgetData, { [msg.id]: msg.data });
+            break;
+        case "error":
+            root.error = { stage: msg.stage, message: msg.message };
+            console.warn(`[qsd] ${msg.stage} error:\n${msg.message}`);
+            break;
+        case "log":
+            console.info(`[lua] ${msg.message}`);
+            break;
+        }
+    }
+
+    Process {
+        id: proc
+        command: [Quickshell.env("QSD_BIN") || "qsd"]
+        running: true
+        stdinEnabled: true
+        stdout: SplitParser {
+            onRead: line => root.handle(line)
+        }
+        stderr: SplitParser {
+            onRead: line => console.warn("[qsd]", line)
+        }
+        onExited: (code, status) => {
+            console.warn(`[qsd] exited (${code}), restarting`);
+            restart.start();
+        }
+    }
+
+    Timer {
+        id: restart
+        interval: 1000
+        onTriggered: proc.running = true
+    }
+}

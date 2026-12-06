@@ -1,0 +1,67 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// Which panel is open, and on which screen. One panel at a time.
+// Panels: "controlcenter", "dashboard", "spotlight", "powermenu", "notifications".
+// From niri:  spawn "qs" "-p" "<shell>" "ipc" "call" "shell" "toggle" "spotlight"
+Singleton {
+    id: root
+
+    property string open: ""
+    property var screen: null
+
+    function isOpen(name: string, scr): bool {
+        return open === name && (scr === undefined || screen === null || scr === screen);
+    }
+    function show(name: string, scr) {
+        screen = scr ?? Quickshell.screens.find(s => s.name === Niri.focusedWorkspace?.output) ?? Quickshell.screens[0] ?? null;
+        open = name;
+    }
+    function toggle(name: string, scr) {
+        if (open === name && (scr === undefined || scr === screen))
+            close();
+        else
+            show(name, scr);
+    }
+    function close() {
+        open = "";
+    }
+
+    // Collapsible sections ("wifi", "sound.apps" …): the user's last choice
+    // (state.json) wins over control_center.collapsed in the config.
+    function isCollapsed(key: string): bool {
+        const s = Config.state.collapsed ?? {};
+        if (s[key] !== undefined)
+            return s[key];
+        return (Config.data.control_center?.collapsed ?? []).includes(key);
+    }
+    function toggleCollapsed(key: string) {
+        Config.setState("collapsed", Object.assign({}, Config.state.collapsed ?? {}, { [key]: !isCollapsed(key) }));
+    }
+
+    // Runtime toggles kept in state.json: dnd, awake (idle inhibitor).
+    function flag(name: string): bool {
+        return Config.state[name] === true;
+    }
+    function setFlag(name: string, on: bool) {
+        Config.setState(name, on);
+        Config.emit(name, { on: on });
+    }
+
+    IpcHandler {
+        target: "shell"
+
+        function toggle(name: string): void {
+            root.toggle(name);
+        }
+        function open(name: string): void {
+            root.show(name);
+        }
+        function close(): void {
+            root.close();
+        }
+    }
+}
