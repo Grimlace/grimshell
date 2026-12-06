@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import qs.bar
 import qs.controlcenter
 import qs.dashboard
+import qs.notifications
 import qs.osd
 import qs.spotlight
 import qs.services
@@ -60,6 +61,15 @@ ShellRoot {
             LazyLoader {
                 activeAsync: true
                 SpotlightWindow {
+                    modelData: perScreen.modelData
+                }
+            }
+            Popups {
+                modelData: perScreen.modelData
+            }
+            LazyLoader {
+                activeAsync: true
+                NotificationCenter {
                     modelData: perScreen.modelData
                 }
             }

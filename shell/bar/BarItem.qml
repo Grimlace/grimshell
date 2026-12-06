@@ -40,6 +40,8 @@ Loader {
             return statusItem;
         case "power":
             return power;
+        case "notifications":
+            return notifications;
         default:
             return placeholder;
         }
@@ -84,6 +86,13 @@ Loader {
     Component {
         id: power
         Power {
+            item: root.config
+            bar: root.bar
+        }
+    }
+    Component {
+        id: notifications
+        Notifications {
             item: root.config
             bar: root.bar
         }

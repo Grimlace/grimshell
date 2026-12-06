@@ -128,6 +128,20 @@ return {
     max_devices = 8,
   },
 
+  notifications = {
+    -- only one notification server can run: stop mako / dunst / swaync /
+    -- another shell's notifications, or grimshell can't receive any
+    timeout = 5000,          -- ms a popup stays (when the app doesn't say)
+    timeout_low = 3000,
+    timeout_critical = 0,    -- 0 = until dismissed
+    max_popups = 4,
+    dnd_critical = true,     -- critical ones still pop up with Do Not Disturb on
+    history = 100,           -- kept in the center (and across restarts)
+    width = 360,             -- popup width
+    center_width = 400,
+    screen = nil,            -- output name for popups; nil = the focused one
+  },
+
   osd = {
     enabled = true,       -- volume / brightness / mic indicator
     position = "bottom",  -- "bottom" | "top"
