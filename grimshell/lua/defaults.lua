@@ -60,9 +60,15 @@ return {
   },
 
   spotlight = {
-    roots = { "~" },
+    roots = { "~" },      -- indexed folders (hidden dirs skipped; .gitignore / .ignore respected)
+    -- "default" = default app (xdg-open), or an argv list with {path} {line} {dir},
+    -- e.g. content = { "kitty", "hx", "{path}:{line}" }
     open = { apps = "default", files = "default", content = "default" },
     max_results = 50,
+    typos = false,        -- true: keep fff's typo-tolerant (looser) file matches
+    default_category = "all", -- "all" | "apps" | "files" | "content"
+    width = 640,
+    max_height = 440,     -- results list
   },
 
   control_center = {

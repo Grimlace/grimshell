@@ -24,4 +24,5 @@ XF86AudioPause allow-when-locked=true { spawn "grimshell" "ipc" "media" "playPau
 XF86AudioNext  allow-when-locked=true { spawn "grimshell" "ipc" "media" "next"; }
 XF86AudioPrev  allow-when-locked=true { spawn "grimshell" "ipc" "media" "previous"; }
 
-Mod+A { spawn "grimshell" "ipc" "shell" "toggle" "controlcenter"; }
+Mod+A     { spawn "grimshell" "ipc" "shell" "toggle" "controlcenter"; }
+Mod+Space { spawn "grimshell" "ipc" "shell" "toggle" "spotlight"; }

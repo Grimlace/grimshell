@@ -17,6 +17,7 @@
 
 mod json;
 mod runtime;
+mod search;
 mod state;
 mod themes;
 
@@ -218,6 +219,14 @@ fn handle_command(line: &str, paths: &Paths, runtime: &mut Option<Runtime>) {
             },
             None => log("warn", "set_state without key"),
         },
+        // spotlight: {"type":"search","id":n,"query":"…","categories":["files","content"],"limit":50}
+        // → {"type":"search","id":n,"files":[…],"content":[…],"indexing":bool}
+        (Some("search"), rt) => {
+            let roots = rt
+                .map(|rt| search::roots_from(&rt.output["config"]))
+                .unwrap_or_else(|| vec![search::expand("~")]);
+            search::request(roots, search::parse_request(&msg));
+        }
         (Some("render"), Some(rt)) => rt.render(id),
         (Some("input"), Some(rt)) => rt.input(id, msg["button"].as_str().unwrap_or("left")),
         (Some("event"), Some(rt)) => {
@@ -304,6 +313,7 @@ fn main() -> Result<()> {
             Ok(())
         }
         Some("ipc") => ipc(std::env::args().skip(2).collect()),
+        Some("search") => search::cli(&std::env::args().skip(2).collect::<Vec<_>>()),
         Some(_) => bail!(
             "usage: grimshell [daemon|dump|init|paths|themes|ipc <target> <function> [args…]]"
         ),

@@ -2,10 +2,11 @@
 name = "grimshell"
 version = "0.1.0"
 edition = "2024"
-description = "grimshell helper daemon: Lua config/scripting runtime (and later search)"
+description = "grimshell helper daemon: Lua config/scripting runtime and fff-powered spotlight search"
 
 [dependencies]
 anyhow = "1"
 mlua = { version = "0.12", features = ["lua54", "vendored"] }
-notify = "9"
+notify = "=9.0.0-rc.4" # fff-search needs the rc API
 serde_json = "1"
+fff-search = "=0.11.1-nightly.f9760ac"

@@ -24,6 +24,8 @@ Singleton {
     // Runtime state (state.json): survives restarts, not part of the config.
     property var state: ({})
     property bool ready: false
+    // spotlight file/content results from the daemon (see services/Search.qml)
+    signal searchResults(var msg)
     property bool usingFallback: true
     // Last Lua error ({ stage, message }) or null.
     property var error: null
@@ -94,6 +96,9 @@ Singleton {
             break;
         case "state":
             root.state = msg.data;
+            break;
+        case "search":
+            root.searchResults(msg);
             break;
         case "widget":
             root.widgetData = Object.assign({}, root.widgetData, { [msg.id]: msg.data });
