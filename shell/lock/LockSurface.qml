@@ -204,7 +204,7 @@ WlSessionLockSurface {
                 Layout.fillWidth: true
                 implicitHeight: 44
                 radius: height / 2
-                color: Qt.alpha(Theme.backgroundAlt, 0.72)
+                color: Theme.veil
                 border.width: 1
                 border.color: Lock.messageIsError && Lock.message ? Qt.alpha(Theme.error, 0.7) : input.activeFocus ? Theme.accentLine : Theme.popupBorder
                 Behavior on border.color {
@@ -300,7 +300,7 @@ WlSessionLockSurface {
                     width: isArmed ? label.implicitWidth + 58 : 44
                     height: 44
                     radius: 22
-                    color: isArmed ? Qt.alpha(Theme.error, 0.22) : mouse.containsMouse ? Qt.alpha(Theme.backgroundAlt, 0.9) : Qt.alpha(Theme.backgroundAlt, 0.6)
+                    color: isArmed ? Qt.alpha(Theme.error, 0.22) : mouse.containsMouse ? Theme.veilHover : Theme.veil
                     border.width: 1
                     border.color: isArmed ? Qt.alpha(Theme.error, 0.6) : Theme.popupBorder
                     clip: true

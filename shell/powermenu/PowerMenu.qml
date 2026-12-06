@@ -66,7 +66,7 @@ PanelWindow {
     // dim (centred only) + click outside closes
     Rectangle {
         anchors.fill: parent
-        color: Theme.shadowColor
+        color: Theme.scrim
         opacity: win.wanted && !win.dropdown ? 1 : 0
         Behavior on opacity {
             NumberAnimation {

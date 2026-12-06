@@ -15,6 +15,7 @@ import qs.services
 //   colors = { primary = "blue", hover = "#ffffff10", … }  -- override any role/token
 //   font = "X" (one font for everything) or fonts = { ui, mono, clock }
 //   icons = "mono" | "color", radius = { sm, md, lg }, motion = { speed, fast, normal, slow, spring }
+//   look = { bar, panels, cards, islands, lock, borders, shadows, glow, dim }  -- 0..1
 Singleton {
     id: root
 
@@ -124,18 +125,39 @@ Singleton {
     readonly property color info: resolve("info")
     readonly property color shadow: resolve("shadow")
 
+    // ---------------------------------------------------------------- look
+    // theme.look: opacities and strengths, 0..1 (or 0..100 as a percentage).
+    readonly property var look: cfg.look ?? ({})
+    function frac(key: string, fallback: real): real {
+        let v = look[key];
+        if (typeof v !== "number")
+            return fallback;
+        if (v > 1)
+            v /= 100;
+        return Math.max(0, Math.min(1, v));
+    }
+    readonly property real barOpacity: frac("bar", 0.86)
+    readonly property real panelOpacity: frac("panels", 0.95)
+    readonly property real cardOpacity: frac("cards", dark ? 0.55 : 0.7)
+    readonly property real islandOpacity: frac("islands", 0.75)
+    readonly property real lockOpacity: frac("lock", 0.72)
+    readonly property real borderStrength: frac("borders", 1)
+    readonly property real shadowStrength: frac("shadows", 1)
+    readonly property real glowStrength: frac("glow", 1)
+    readonly property real dimStrength: frac("dim", 0.3)
+
     // ---------------------------------------------------------------- derived tokens
     // Surfaces
-    readonly property color glass: token("glass", Qt.alpha(backgroundAlt, 0.86))        // bar
-    readonly property color popup: token("popup", Qt.alpha(backgroundAlt, 0.95))        // panels, menus
-    readonly property color card: token("card", Qt.alpha(surface, dark ? 0.55 : 0.7))  // grouped blocks inside panels
-    readonly property color island: token("island", Qt.alpha(surface, 0.75))           // bar item capsules
-    readonly property color islandHover: token("islandHover", Qt.alpha(surfaceHigh, 0.85))
+    readonly property color glass: token("glass", Qt.alpha(backgroundAlt, barOpacity))        // bar
+    readonly property color popup: token("popup", Qt.alpha(backgroundAlt, panelOpacity))        // panels, menus
+    readonly property color card: token("card", Qt.alpha(surface, cardOpacity))  // grouped blocks inside panels
+    readonly property color island: token("island", Qt.alpha(surface, islandOpacity))           // bar item capsules
+    readonly property color islandHover: token("islandHover", Qt.alpha(surfaceHigh, Math.min(1, islandOpacity + 0.1)))
     // Lines
-    readonly property color line: token("line", Qt.alpha(outline, 0.32))                // hairlines / dividers
-    readonly property color frame: token("frame", surface)                              // section frames
-    readonly property color frameStrong: token("frameStrong", surfaceHigh)
-    readonly property color popupBorder: token("popupBorder", Qt.alpha(textMuted, 0.22))
+    readonly property color line: token("line", Qt.alpha(outline, 0.32 * borderStrength))                // hairlines / dividers
+    readonly property color frame: token("frame", Qt.alpha(surface, borderStrength))                              // section frames
+    readonly property color frameStrong: token("frameStrong", Qt.alpha(surfaceHigh, borderStrength))
+    readonly property color popupBorder: token("popupBorder", Qt.alpha(textMuted, 0.22 * borderStrength))
     // Interaction (text-tinted, so they lighten on dark and darken on light themes)
     readonly property color hover: token("hover", Qt.alpha(text, 0.06))
     readonly property color pressed: token("pressed", Qt.alpha(text, 0.1))
@@ -143,14 +165,19 @@ Singleton {
     // Accent
     readonly property color accentSoft: token("accentSoft", Qt.alpha(primary, 0.16))
     readonly property color accentLine: token("accentLine", Qt.alpha(primary, 0.5))
-    readonly property color accentGlow: token("accentGlow", Qt.alpha(primary, dark ? 0.55 : 0.35))
+    readonly property color accentGlow: token("accentGlow", Qt.alpha(primary, (dark ? 0.55 : 0.35) * glowStrength))
     // Controls
     readonly property color track: token("track", surfaceHigh)
     readonly property color trackFill: token("trackFill", textDim)
     readonly property color knob: token("knob", text)
     // Icon ink: monochrome icons use this
     readonly property color ink: token("ink", textDim)
-    readonly property color shadowColor: Qt.alpha(shadow, dark ? 0.6 : 0.25)
+    readonly property color shadowColor: Qt.alpha(shadow, (dark ? 0.6 : 0.25) * shadowStrength)
+    // behind centred popups (spotlight, power menu)
+    readonly property color scrim: token("scrim", Qt.alpha(shadow, (dark ? 1 : 0.5) * dimStrength))
+    // floating controls over the wallpaper (lock screen)
+    readonly property color veil: token("veil", Qt.alpha(backgroundAlt, lockOpacity))
+    readonly property color veilHover: token("veilHover", Qt.alpha(backgroundAlt, Math.min(1, lockOpacity + 0.18)))
 
     // ---------------------------------------------------------------- icons
     readonly property bool monoIcons: (cfg.icons ?? "mono") === "mono"

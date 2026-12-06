@@ -15,6 +15,18 @@ return {
     icon_size = 16,
     icons = "mono",                     -- "mono" (tinted to the palette) | "color"
     radius = { sm = 7, md = 12, lg = 16 },
+    -- transparency and strengths, 0..1 (0.86 or 86 both work)
+    look = {
+      bar = 0.86,     -- bar background opacity (0 = fully transparent)
+      panels = 0.95,  -- control center, dashboard, spotlight, menus, notifications
+      cards = nil,    -- blocks inside panels; nil = 0.55 dark / 0.7 light
+      islands = 0.75, -- bar item capsules (bar.items_style = "islands")
+      lock = 0.72,    -- password box and buttons on the lock screen
+      borders = 1.0,  -- borders and dividers (0 = none)
+      shadows = 1.0,  -- panel shadows (0 = none)
+      glow = 1.0,     -- accent glow (active workspace)
+      dim = 0.3,      -- screen dimming behind spotlight / the power menu
+    },
     -- animation durations in ms; speed multiplies all of them (0 = no animations,
     -- 2 = twice as slow). spring = slight overshoot on things that move.
     motion = { speed = 1.0, fast = 90, normal = 160, slow = 260, spring = true },

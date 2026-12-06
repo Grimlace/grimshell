@@ -126,7 +126,7 @@ PanelWindow {
     // ------------------------------------------------------------ scene
     Rectangle {
         anchors.fill: parent
-        color: Qt.alpha(Theme.shadow, Theme.dark ? 0.28 : 0.12)
+        color: Theme.scrim
         opacity: win.wanted ? 1 : 0
         Behavior on opacity {
             NumberAnimation {
