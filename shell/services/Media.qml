@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Mpris
 
 // MPRIS players. `player` is the one shown: the last one picked with cycle(),
@@ -41,6 +42,30 @@ Singleton {
     function seekBy(seconds: real) {
         if (player?.canSeek)
             player.position = Math.max(0, player.position + seconds);
+    }
+
+    // qs ipc call media playPause | next | previous | stop | cycle | get
+    IpcHandler {
+        target: "media"
+
+        function playPause(): void {
+            root.toggle();
+        }
+        function next(): void {
+            root.next();
+        }
+        function previous(): void {
+            root.previous();
+        }
+        function stop(): void {
+            root.player?.stop();
+        }
+        function cycle(): void {
+            root.cycle();
+        }
+        function get(): string {
+            return root.active ? `${root.playing ? "playing" : "paused"}: ${[root.title, root.artist].filter(s => s).join(" - ")} (${root.app})` : "no player";
+        }
     }
 
     // position is only updated when asked; tick while something plays

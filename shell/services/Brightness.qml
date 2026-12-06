@@ -32,6 +32,27 @@ Singleton {
         set(value + direction * step);
     }
 
+    // qs ipc call brightness up | down | set 60 | get
+    IpcHandler {
+        target: "brightness"
+
+        function up(): void {
+            root.change(1);
+            Osd.show("brightness");
+        }
+        function down(): void {
+            root.change(-1);
+            Osd.show("brightness");
+        }
+        function set(percent: int): void {
+            root.set(percent / 100);
+            Osd.show("brightness");
+        }
+        function get(): string {
+            return `${Math.round(root.value * 100)}`;
+        }
+    }
+
     // Coalesce drags: only the latest value is applied once the previous write ends.
     property int pending: -1
     Process {

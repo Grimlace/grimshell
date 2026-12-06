@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Pipewire
 
 // PipeWire: default output/input, device lists and per-app playback streams.
@@ -90,6 +91,52 @@ Singleton {
     }
     function setDefaultSource(n) {
         Pipewire.preferredDefaultAudioSource = n;
+    }
+
+    // qs ipc call audio up | down | mute | set 40 | get
+    IpcHandler {
+        target: "audio"
+
+        function up(): void {
+            root.changeVolume(1);
+        }
+        function down(): void {
+            root.changeVolume(-1);
+        }
+        function mute(): void {
+            root.toggleMute();
+        }
+        function set(percent: int): void {
+            root.setVolume(percent / 100);
+        }
+        function get(): string {
+            return root.muted ? "muted" : `${Math.round(root.volume * 100)}`;
+        }
+    }
+
+    // qs ipc call mic up | down | mute | set 40 | get
+    IpcHandler {
+        target: "mic"
+
+        function up(): void {
+            root.setMicVolume(root.micVolume + root.step);
+            Osd.show("mic");
+        }
+        function down(): void {
+            root.setMicVolume(root.micVolume - root.step);
+            Osd.show("mic");
+        }
+        function mute(): void {
+            root.toggleMicMute();
+            Osd.show("mic");
+        }
+        function set(percent: int): void {
+            root.setMicVolume(percent / 100);
+            Osd.show("mic");
+        }
+        function get(): string {
+            return root.micMuted ? "muted" : `${Math.round(root.micVolume * 100)}`;
+        }
     }
 
     // Keeps the nodes' properties/volumes live.

@@ -78,6 +78,13 @@ return {
     max_devices = 8,
   },
 
+  osd = {
+    enabled = true,       -- volume / brightness / mic indicator
+    position = "bottom",  -- "bottom" | "top"
+    margin = 48,
+    timeout = 1500,       -- ms
+  },
+
   audio = {
     max_volume = 1.0, -- allow > 1.0 to boost
     step = 0.05,      -- scroll step

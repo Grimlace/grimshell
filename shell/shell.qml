@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.bar
 import qs.controlcenter
+import qs.osd
 import qs.services
 
 ShellRoot {
@@ -19,6 +20,9 @@ ShellRoot {
                 modelData: perScreen.modelData
             }
             ControlCenter {
+                modelData: perScreen.modelData
+            }
+            OsdWindow {
                 modelData: perScreen.modelData
             }
 
