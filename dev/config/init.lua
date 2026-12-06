@@ -2,7 +2,9 @@
 local qs = require("qs")
 
 qs.set("clock.tooltip_format", "%A %d %B %Y")
-qs.bar.center:get("clock").format = "%d/%m/%Y  %H:%M"
+-- the clock may have been moved (e.g. in the settings GUI): only if it is there
+local clock = qs.bar.center:get("clock")
+if clock then clock.format = "%d/%m/%Y  %H:%M" end
 
 
 -- A custom widget pinned at 30% of the bar. Click: +1, right click: reset,

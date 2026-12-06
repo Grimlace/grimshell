@@ -1,0 +1,397 @@
+.pragma library
+
+// Everything the settings GUI shows, by page. Field types:
+//   toggle · choice {options} · slider {min,max,step,percent,unit} ·
+//   number {min,max,step,unit,nullable,nullLabel} · text {placeholder,mono} ·
+//   strftime · font · color · path {folder} · order {options} (pick + order) ·
+//   set {options} (pick, fixed order) · strings {placeholder, numbers} ·
+//   keys {options} (one key per action) · baritems
+// Options: ["a", "b"] or [{ key, label }]. Paths are dotted config paths.
+
+const fonts = [
+    { key: "ui", label: "UI font" }, { key: "mono", label: "Mono font" }, { key: "clock", label: "Clock font" }
+];
+const powerActions = [
+    { key: "lock", label: "Lock" }, { key: "suspend", label: "Suspend" }, { key: "hibernate", label: "Hibernate" },
+    { key: "logout", label: "Log out" }, { key: "reboot", label: "Restart" }, { key: "poweroff", label: "Shut down" }
+];
+const ccSections = [
+    { key: "sound", label: "Sound" }, { key: "wifi", label: "Wi-Fi" }, { key: "bluetooth", label: "Bluetooth" },
+    { key: "displays", label: "Displays" }, { key: "quick", label: "Quick settings" }
+];
+
+var pages = [
+    {
+        id: "theme", label: "Theme", icon: "palette",
+        sections: [
+            {
+                title: "Colours",
+                fields: [
+                    { path: "theme.source", label: "Colour source", type: "choice", options: [{ key: "palette", label: "Palette" }, { key: "matugen", label: "Matugen" }],
+                      help: "A fixed palette, or Material You colours generated from the wallpaper (needs matugen)" },
+                    { path: "theme.mode", label: "Mode", type: "choice", options: [{ key: "dark", label: "Dark" }, { key: "light", label: "Light" }, { key: "auto", label: "Auto" }],
+                      help: "Auto follows the system colour scheme. The quick toggle saves its own choice, which wins over this" },
+                    { path: "theme.palette", label: "Dark palette", type: "choice", options: "themes", when: "theme.source=palette" },
+                    { path: "theme.light_palette", label: "Light palette", type: "choice", options: "themes", when: "theme.source=palette" },
+                    { path: "theme.sync_system", label: "Set the GTK / GNOME colour scheme too", type: "toggle" },
+                    { path: "theme.icons", label: "App icons", type: "choice", options: [{ key: "mono", label: "Tinted" }, { key: "color", label: "Colour" }] }
+                ]
+            },
+            {
+                title: "Matugen", when: "theme.source=matugen",
+                fields: [
+                    { path: "theme.matugen.scheme", label: "Scheme", type: "choice",
+                      options: ["tonal-spot", "content", "expressive", "fidelity", "fruit-salad", "monochrome", "neutral", "rainbow", "vibrant"] },
+                    { path: "theme.matugen.contrast", label: "Contrast", type: "slider", min: -1, max: 1, step: 0.1 },
+                    { path: "theme.matugen.pick", label: "Seed from the image's", type: "choice",
+                      options: [{ key: "saturation", label: "Most saturated" }, { key: "less-saturation", label: "Least saturated" },
+                                { key: "darkness", label: "Darkest" }, { key: "lightness", label: "Lightest" }, { key: "value", label: "Brightest" }] },
+                    { path: "theme.matugen.color", label: "Seed colour", type: "color", placeholder: "from the image",
+                      help: "A colour here wins over the image" },
+                    { path: "theme.matugen.image", label: "Image", type: "path", placeholder: "the current wallpaper" }
+                ]
+            }
+        ]
+    },
+    {
+        id: "style", label: "Style", icon: "opacity",
+        sections: [
+            {
+                title: "Transparency",
+                fields: [
+                    { path: "theme.look.bar", label: "Bar", type: "slider", min: 0, max: 1, step: 0.01, percent: true, fallback: 0.86 },
+                    { path: "theme.look.panels", label: "Panels and menus", type: "slider", min: 0, max: 1, step: 0.01, percent: true, fallback: 0.95 },
+                    { path: "theme.look.cards", label: "Cards inside panels", type: "slider", min: 0, max: 1, step: 0.01, percent: true, fallback: 0.55 },
+                    { path: "theme.look.islands", label: "Bar item capsules", type: "slider", min: 0, max: 1, step: 0.01, percent: true, fallback: 0.75 },
+                    { path: "theme.look.lock", label: "Lock screen controls", type: "slider", min: 0, max: 1, step: 0.01, percent: true, fallback: 0.72 }
+                ]
+            },
+            {
+                title: "Depth",
+                fields: [
+                    { path: "theme.look.borders", label: "Borders and dividers", type: "slider", min: 0, max: 1, step: 0.01, percent: true, fallback: 1 },
+                    { path: "theme.look.shadows", label: "Shadows", type: "slider", min: 0, max: 1, step: 0.01, percent: true, fallback: 1 },
+                    { path: "theme.look.glow", label: "Accent glow", type: "slider", min: 0, max: 1, step: 0.01, percent: true, fallback: 1 },
+                    { path: "theme.look.dim", label: "Dim behind spotlight / power menu", type: "slider", min: 0, max: 1, step: 0.01, percent: true, fallback: 0.3 }
+                ]
+            },
+            {
+                title: "Corners",
+                fields: [
+                    { path: "theme.radius.sm", label: "Small (buttons, rows)", type: "slider", min: 0, max: 24, step: 1, unit: "px" },
+                    { path: "theme.radius.md", label: "Medium (cards)", type: "slider", min: 0, max: 32, step: 1, unit: "px" },
+                    { path: "theme.radius.lg", label: "Large (panels)", type: "slider", min: 0, max: 40, step: 1, unit: "px" }
+                ]
+            },
+            {
+                title: "Motion",
+                fields: [
+                    { path: "theme.motion.speed", label: "Animation length", type: "slider", min: 0, max: 3, step: 0.05, unit: "×",
+                      help: "0 turns animations off, 2 makes them twice as slow" },
+                    { path: "theme.motion.spring", label: "Springy movement", type: "toggle" },
+                    { path: "theme.motion.fast", label: "Fast (hover, colours)", type: "number", min: 0, max: 1000, step: 10, unit: "ms" },
+                    { path: "theme.motion.normal", label: "Normal (fades)", type: "number", min: 0, max: 1000, step: 10, unit: "ms" },
+                    { path: "theme.motion.slow", label: "Slow (panels sliding)", type: "number", min: 0, max: 2000, step: 10, unit: "ms" }
+                ]
+            }
+        ]
+    },
+    {
+        id: "fonts", label: "Fonts", icon: "match_case",
+        sections: [
+            {
+                title: "Fonts",
+                fields: [
+                    { path: "theme.fonts.ui", label: "Interface", type: "font" },
+                    { path: "theme.fonts.mono", label: "Monospace", type: "font" },
+                    { path: "theme.fonts.clock", label: "Clock", type: "font" },
+                    { path: "theme.font_size", label: "Text size", type: "slider", min: 9, max: 20, step: 0.5, unit: "px" }
+                ]
+            },
+            {
+                title: "Icons",
+                fields: [
+                    { path: "theme.icon_font", label: "Icon font", type: "font" },
+                    { path: "theme.icon_size", label: "Icon size", type: "slider", min: 10, max: 28, step: 1, unit: "px" }
+                ]
+            }
+        ]
+    },
+    {
+        id: "bar", label: "Bar", icon: "toolbar",
+        sections: [
+            {
+                title: "Items",
+                fields: [{ path: "bar", label: "Items", type: "baritems" }]
+            },
+            {
+                title: "Shape",
+                fields: [
+                    { path: "bar.position", label: "Position", type: "choice", options: [{ key: "top", label: "Top" }, { key: "bottom", label: "Bottom" }] },
+                    { path: "bar.items_style", label: "Items", type: "choice", options: [{ key: "plain", label: "Plain" }, { key: "islands", label: "Islands" }],
+                      help: "Islands gives every item its own capsule" },
+                    { path: "bar.height", label: "Height", type: "slider", min: 22, max: 60, step: 1, unit: "px" },
+                    { path: "bar.margin", label: "Gap to the screen edges", type: "slider", min: 0, max: 32, step: 1, unit: "px" },
+                    { path: "bar.radius", label: "Corner radius", type: "slider", min: 0, max: 30, step: 1, unit: "px" },
+                    { path: "bar.padding", label: "Inner padding", type: "slider", min: 0, max: 40, step: 1, unit: "px" },
+                    { path: "bar.spacing", label: "Space between items", type: "slider", min: 0, max: 24, step: 1, unit: "px" },
+                    { path: "bar.border", label: "Hairline on the inner edge", type: "toggle" }
+                ]
+            }
+        ]
+    },
+    {
+        id: "widgets", label: "Bar widgets", icon: "widgets",
+        sections: [
+            {
+                title: "Clock",
+                fields: [
+                    { path: "clock.format", label: "Format", type: "strftime" },
+                    { path: "clock.tooltip_format", label: "Tooltip format", type: "strftime" },
+                    { path: "clock.font", label: "Font", type: "choice", options: fonts },
+                    { path: "clock.locale", label: "Locale", type: "text", placeholder: "system", mono: true,
+                      help: "For day and month names, e.g. es_CO or en_GB" }
+                ]
+            },
+            {
+                title: "Workspaces",
+                fields: [
+                    { path: "workspaces.show_empty", label: "Show empty workspaces", type: "toggle" },
+                    { path: "workspaces.hover_preview", label: "List windows on hover", type: "toggle" },
+                    { path: "workspaces.dot_size", label: "Dot size", type: "slider", min: 4, max: 16, step: 1, unit: "px" },
+                    { path: "workspaces.active_width", label: "Active workspace width", type: "slider", min: 8, max: 48, step: 1, unit: "px" }
+                ]
+            },
+            {
+                title: "Window title",
+                fields: [
+                    { path: "window_title.max_width", label: "Maximum width", type: "slider", min: 100, max: 800, step: 10, unit: "px" },
+                    { path: "window_title.show_icon", label: "App icon", type: "toggle" }
+                ]
+            },
+            {
+                title: "Tray",
+                fields: [{ path: "tray.icon_size", label: "Icon size", type: "slider", min: 12, max: 28, step: 1, unit: "px" }]
+            }
+        ]
+    },
+    {
+        id: "wallpaper", label: "Wallpaper", icon: "wallpaper",
+        sections: [
+            {
+                title: "Wallpaper",
+                fields: [
+                    { path: "wallpaper.enabled", label: "Draw the wallpaper", type: "toggle", help: "Off if you use swww, swaybg or similar" },
+                    { path: "wallpaper.dir", label: "Folder", type: "path", folder: true },
+                    { path: "wallpaper.fit", label: "Fit", type: "choice", options: ["fill", "fit", "center", "stretch"] },
+                    { path: "wallpaper.transition", label: "Crossfade", type: "slider", min: 0, max: 2000, step: 50, unit: "ms" },
+                    { path: "wallpaper.backdrop", label: "Also in niri's overview backdrop", type: "toggle",
+                      help: "Needs the layer-rule from examples/niri-binds.kdl" }
+                ]
+            }
+        ]
+    },
+    {
+        id: "dashboard", label: "Dashboard", icon: "dashboard",
+        sections: [
+            {
+                title: "Dashboard",
+                fields: [
+                    { path: "dashboard.tabs", label: "Tabs", type: "order",
+                      options: [{ key: "calendar", label: "Calendar" }, { key: "clock", label: "Clock" }, { key: "media", label: "Media" }, { key: "wallpapers", label: "Wallpapers" }] },
+                    { path: "dashboard.width", label: "Width", type: "slider", min: 500, max: 1400, step: 10, unit: "px" },
+                    { path: "dashboard.height", label: "Height", type: "slider", min: 360, max: 1000, step: 10, unit: "px" }
+                ]
+            },
+            {
+                title: "Calendar",
+                fields: [
+                    { path: "calendar.week_start", label: "Week starts on", type: "choice", options: [{ key: 1, label: "Monday" }, { key: 0, label: "Sunday" }] },
+                    { path: "calendar.upcoming_days", label: "Upcoming looks ahead", type: "number", min: 1, max: 365, step: 1, unit: "days" },
+                    { path: "calendar.dir", label: "Calendar folder (.ics)", type: "path", folder: true, placeholder: "~/.local/share/grimshell/calendar" }
+                ]
+            },
+            {
+                title: "Clock tab",
+                fields: [
+                    { path: "dashboard.clock.zones", label: "World clocks", type: "strings", placeholder: "Europe/Madrid", help: "IANA time zone names" },
+                    { path: "dashboard.clock.timers", label: "Timer presets (minutes)", type: "strings", numbers: true, placeholder: "10" }
+                ]
+            }
+        ]
+    },
+    {
+        id: "spotlight", label: "Spotlight", icon: "search",
+        sections: [
+            {
+                title: "Search",
+                fields: [
+                    { path: "spotlight.default_category", label: "Opens on", type: "choice",
+                      options: [{ key: "all", label: "All" }, { key: "apps", label: "Apps" }, { key: "files", label: "Files" }, { key: "content", label: "Content" }] },
+                    { path: "spotlight.roots", label: "Indexed folders", type: "strings", placeholder: "~/Documents" },
+                    { path: "spotlight.max_results", label: "Results per category", type: "number", min: 5, max: 500, step: 5 },
+                    { path: "spotlight.typos", label: "Tolerate typos in file names", type: "toggle" }
+                ]
+            },
+            {
+                title: "Placement",
+                fields: [
+                    { path: "spotlight.width", label: "Width", type: "slider", min: 400, max: 1200, step: 10, unit: "px" },
+                    { path: "spotlight.max_height", label: "Results height", type: "slider", min: 200, max: 900, step: 10, unit: "px" },
+                    { path: "spotlight.position", label: "Height on screen (empty)", type: "slider", min: 0.05, max: 0.8, step: 0.01, percent: true },
+                    { path: "spotlight.results_position", label: "Height on screen (with results)", type: "slider", min: 0.02, max: 0.5, step: 0.01, percent: true }
+                ]
+            }
+        ]
+    },
+    {
+        id: "controlcenter", label: "Control center", icon: "tune",
+        sections: [
+            {
+                title: "Layout",
+                fields: [
+                    { path: "control_center.left", label: "Left column", type: "order", options: ccSections },
+                    { path: "control_center.right", label: "Right column", type: "order", options: ccSections },
+                    { path: "control_center.quick", label: "Quick settings", type: "order",
+                      options: [{ key: "dnd", label: "Do not disturb" }, { key: "awake", label: "Stay awake" }, { key: "airplane", label: "Airplane" },
+                                { key: "mic", label: "Mic mute" }, { key: "dark", label: "Dark mode" }] },
+                    { path: "control_center.collapsed", label: "Start collapsed", type: "set",
+                      options: [{ key: "sound", label: "Sound" }, { key: "sound.apps", label: "Sound · apps" }, { key: "sound.output", label: "Sound · output" },
+                                { key: "sound.input", label: "Sound · input" }, { key: "wifi", label: "Wi-Fi" }, { key: "bluetooth", label: "Bluetooth" },
+                                { key: "displays", label: "Displays" }, { key: "quick", label: "Quick settings" }] },
+                    { path: "control_center.width", label: "Width", type: "slider", min: 400, max: 1400, step: 10, unit: "px" },
+                    { path: "control_center.height", label: "Maximum height", type: "number", min: 300, max: 2000, step: 10, unit: "px", nullable: true, nullLabel: "fit" }
+                ]
+            }
+        ]
+    },
+    {
+        id: "sound", label: "Sound", icon: "volume_up",
+        sections: [
+            {
+                title: "Volume",
+                fields: [
+                    { path: "audio.max_volume", label: "Maximum volume", type: "slider", min: 1, max: 1.5, step: 0.05, percent: true, help: "Above 100% boosts" },
+                    { path: "audio.step", label: "Scroll / key step", type: "slider", min: 0.01, max: 0.2, step: 0.01, percent: true },
+                    { path: "control_center.sound", label: "Sound section shows", type: "order",
+                      options: [{ key: "now_playing", label: "Now playing" }, { key: "apps", label: "Apps" }, { key: "output", label: "Output" }, { key: "input", label: "Input" }] }
+                ]
+            },
+            {
+                title: "On-screen indicator",
+                fields: [
+                    { path: "osd.enabled", label: "Show volume / brightness changes", type: "toggle" },
+                    { path: "osd.position", label: "Position", type: "choice", options: [{ key: "bottom", label: "Bottom" }, { key: "top", label: "Top" }] },
+                    { path: "osd.margin", label: "Distance from the edge", type: "slider", min: 0, max: 200, step: 2, unit: "px" },
+                    { path: "osd.timeout", label: "Stays for", type: "slider", min: 500, max: 5000, step: 100, unit: "ms" }
+                ]
+            }
+        ]
+    },
+    {
+        id: "network", label: "Network", icon: "wifi",
+        sections: [
+            {
+                title: "Wi-Fi and Bluetooth",
+                fields: [
+                    { path: "control_center.max_networks", label: "Networks listed", type: "number", min: 1, max: 30, step: 1 },
+                    { path: "control_center.max_devices", label: "Bluetooth devices listed", type: "number", min: 1, max: 30, step: 1 }
+                ]
+            }
+        ]
+    },
+    {
+        id: "display", label: "Display", icon: "brightness_medium",
+        sections: [
+            {
+                title: "Brightness",
+                fields: [
+                    { path: "brightness.step", label: "Key / scroll step", type: "slider", min: 0.01, max: 0.2, step: 0.01, percent: true },
+                    { path: "brightness.min", label: "Lowest", type: "slider", min: 0, max: 0.2, step: 0.01, percent: true, help: "Keeps the screen from going fully dark" },
+                    { path: "brightness.device", label: "Device", type: "text", mono: true, placeholder: "first backlight", help: "A brightnessctl device name" }
+                ]
+            }
+        ]
+    },
+    {
+        id: "notifications", label: "Notifications", icon: "notifications",
+        sections: [
+            {
+                title: "Popups",
+                fields: [
+                    { path: "notifications.timeout", label: "Normal stay for", type: "slider", min: 1000, max: 20000, step: 500, unit: "ms" },
+                    { path: "notifications.timeout_low", label: "Low priority stay for", type: "slider", min: 1000, max: 20000, step: 500, unit: "ms" },
+                    { path: "notifications.timeout_critical", label: "Critical stay for", type: "number", min: 0, max: 120000, step: 1000, unit: "ms", help: "0 = until dismissed" },
+                    { path: "notifications.max_popups", label: "At most on screen", type: "number", min: 1, max: 10, step: 1 },
+                    { path: "notifications.dnd_critical", label: "Critical ones still pop up with Do Not Disturb", type: "toggle" },
+                    { path: "notifications.width", label: "Width", type: "slider", min: 260, max: 600, step: 10, unit: "px" },
+                    { path: "notifications.screen", label: "Screen", type: "text", mono: true, placeholder: "the focused one", help: "An output name, e.g. eDP-1" }
+                ]
+            },
+            {
+                title: "Center",
+                fields: [
+                    { path: "notifications.history", label: "Keep", type: "number", min: 20, max: 1000, step: 10, unit: "notifications" },
+                    { path: "notifications.center_width", label: "Width", type: "slider", min: 300, max: 700, step: 10, unit: "px" }
+                ]
+            }
+        ]
+    },
+    {
+        id: "power", label: "Power and lock", icon: "power_settings_new",
+        sections: [
+            {
+                title: "Power menu",
+                fields: [
+                    { path: "powermenu.actions", label: "Actions", type: "order", options: powerActions },
+                    { path: "powermenu.keys", label: "Shortcut keys", type: "keys", options: powerActions },
+                    { path: "powermenu.confirm", label: "Ask twice before", type: "set", options: powerActions },
+                    { path: "powermenu.width", label: "Width", type: "slider", min: 180, max: 480, step: 10, unit: "px" }
+                ]
+            },
+            {
+                title: "Lock screen",
+                fields: [
+                    { path: "lock.time_format", label: "Time format", type: "strftime" },
+                    { path: "lock.date_format", label: "Date format", type: "strftime" },
+                    { path: "lock.blur", label: "Wallpaper blur", type: "slider", min: 0, max: 1, step: 0.01, percent: true },
+                    { path: "lock.dim", label: "Wallpaper darkening", type: "slider", min: 0, max: 1, step: 0.01, percent: true },
+                    { path: "lock.actions", label: "Buttons", type: "order", options: powerActions.filter(a => a.key !== "lock") },
+                    { path: "lock.avatar", label: "Avatar image", type: "path", placeholder: "~/.face" },
+                    { path: "lock.pam", label: "PAM service", type: "text", mono: true, help: "Checks the password; login works on most systems" }
+                ]
+            }
+        ]
+    },
+    {
+        id: "about", label: "About", icon: "info",
+        sections: []
+    }
+];
+
+function options(f, themes) {
+    const o = f.options === "themes" ? themes : (f.options ?? []);
+    return o.map(x => typeof x === "object" ? x : { key: x, label: String(x) });
+}
+
+// "theme.source=matugen" against the current values
+function visible(when, value) {
+    if (!when)
+        return true;
+    const [path, want] = when.split("=");
+    return String(value(path)) === want;
+}
+
+// every field whose label / path / help / section matches
+function search(q) {
+    q = q.trim().toLowerCase();
+    if (!q)
+        return [];
+    const out = [];
+    for (const p of pages)
+        for (const s of p.sections)
+            for (const f of s.fields)
+                if ([f.label, f.path, f.help ?? "", s.title, p.label].some(t => t.toLowerCase().includes(q)))
+                    out.push(Object.assign({ page: p.label, section: s.title }, f));
+    return out;
+}

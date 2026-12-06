@@ -21,6 +21,7 @@ mod json;
 mod matugen;
 mod runtime;
 mod search;
+mod settings;
 mod state;
 mod themes;
 
@@ -248,6 +249,17 @@ fn handle_command(line: &str, paths: &Paths, runtime: &mut Option<Runtime>) {
             },
             None => log("warn", "set_state without key"),
         },
+        // settings GUI: {"type":"settings_read"} → {"type":"settings",defaults,user,themes,file}
+        (Some("settings_read"), _) => emit_settings(paths),
+        // {"type":"settings_set","path":["bar","height"],"value":30}; value null = back to default
+        (Some("settings_set"), _) => {
+            let keys: Vec<String> = msg["path"].as_array().map(|a| a.iter().filter_map(|k| k.as_str().map(String::from)).collect()).unwrap_or_default();
+            let value = if msg["value"].is_null() { None } else { Some(&msg["value"]) };
+            match settings::set(&paths.settings(), &keys, value) {
+                Ok(()) => emit_settings(paths),
+                Err(e) => emit(json!({ "type": "error", "stage": "settings_gui", "message": format!("{e:#}") })),
+            }
+        }
         // spotlight: {"type":"search","id":n,"query":"…","categories":["files","content"],"limit":50}
         // → {"type":"search","id":n,"files":[…],"content":[…],"indexing":bool}
         (Some("search"), rt) => {
@@ -432,5 +444,16 @@ fn snapshot(paths: &Paths, output: &serde_json::Value) {
         .and_then(|_| std::fs::rename(&tmp, &path));
     if let Err(e) = res {
         log("warn", format!("writing {}: {e}", path.display()));
+    }
+}
+
+fn emit_settings(paths: &Paths) {
+    match runtime::settings_tables(paths) {
+        Ok(mut s) => {
+            s["type"] = json!("settings");
+            s["themes"] = json!(themes::list(paths));
+            emit(s);
+        }
+        Err(e) => emit(json!({ "type": "error", "stage": "settings_gui", "message": e })),
     }
 }

@@ -5,7 +5,7 @@ local qs = require("qs")
 
 -- Examples:
 -- qs.set("clock.format", "%Y-%m-%d %H:%M")
--- qs.bar.center:get("clock").format = "%m-%d-%Y"
+-- local clock = qs.bar.center:get("clock"); if clock then clock.format = "%m-%d-%Y" end
 -- qs.bar.right:remove("battery")
 -- qs.bar.left:insert_after("workspaces", { "clock", at = 30 })
 -- if os.getenv("HOSTNAME") == "desktop" then qs.bar.right:remove("brightness") end

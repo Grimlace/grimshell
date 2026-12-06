@@ -269,3 +269,26 @@ fn native_table(
     t.set("paths", p)?;
     Ok(t)
 }
+
+/// For the settings GUI: the built-in defaults and what settings.lua itself
+/// sets (not init.lua), both as JSON.
+pub fn settings_tables(paths: &Paths) -> Result<serde_json::Value, String> {
+    let lua = Lua::new();
+    let list_mt = lua.create_table().map_err(|e| e.to_string())?;
+    let defaults: Value = lua
+        .load(DEFAULTS)
+        .set_name("@defaults.lua")
+        .eval()
+        .map_err(|e| e.to_string())?;
+    let user: Value = if paths.settings().exists() {
+        lua.load(paths.settings()).eval().map_err(|e| e.to_string())?
+    } else {
+        Value::Nil
+    };
+    Ok(serde_json::json!({
+        "defaults": conv::to_json(&defaults, &list_mt).map_err(|e| e.to_string())?,
+        "user": conv::to_json(&user, &list_mt).map_err(|e| e.to_string())?,
+        "file": paths.settings().display().to_string(),
+        "init": paths.init().display().to_string(),
+    }))
+}

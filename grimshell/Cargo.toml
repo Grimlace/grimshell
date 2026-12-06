@@ -14,3 +14,4 @@ chrono = "0.4.45"
 chrono-tz = "0.10.4"
 rrule = "0.14.0"
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp", "gif", "bmp", "tiff", "rayon"] }
+full_moon = { version = "3.1.0", features = ["lua54"] }

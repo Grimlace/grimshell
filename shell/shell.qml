@@ -11,6 +11,7 @@ import qs.osd
 import qs.powermenu
 import qs.spotlight
 import qs.services
+import qs.settings
 import qs.wallpaper
 
 ShellRoot {
@@ -28,6 +29,11 @@ ShellRoot {
     }
 
     LockScreen {}
+    // the settings window exists only while open
+    LazyLoader {
+        active: Settings.open
+        SettingsWindow {}
+    }
 
     Variants {
         model: Quickshell.screens

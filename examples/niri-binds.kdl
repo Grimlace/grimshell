@@ -13,6 +13,7 @@
 //   wallpaper  set <path> | next | prev | random | get | change (folder dialog)
 //   lock       lock | isLocked
 //   notifications toggle | clear | dnd <on|off|toggle> | count
+//   settings   open [page] | toggle | close   (pages: theme style fonts bar widgets wallpaper …)
 
 XF86AudioRaiseVolume allow-when-locked=true { spawn "grimshell" "ipc" "audio" "up"; }
 XF86AudioLowerVolume allow-when-locked=true { spawn "grimshell" "ipc" "audio" "down"; }
@@ -31,9 +32,16 @@ Mod+A     { spawn "grimshell" "ipc" "shell" "toggle" "controlcenter"; }
 Mod+Space { spawn "grimshell" "ipc" "shell" "toggle" "spotlight"; }
 Mod+Escape { spawn "grimshell" "ipc" "shell" "toggle" "powermenu"; }
 Super+Alt+L { spawn "grimshell" "ipc" "lock" "lock"; }
+Mod+Comma { spawn "grimshell" "ipc" "settings" "toggle"; }
 
 // Lock when idle / before sleep (swayidle):
 //   spawn-at-startup "swayidle" "-w" "timeout" "600" "grimshell ipc lock lock" "before-sleep" "grimshell ipc lock lock"
+
+// Outside `binds { }`: float the settings window instead of tiling it
+// window-rule {
+//     match title="^grimshell settings$"
+//     open-floating true
+// }
 
 // Outside `binds { }`: grimshell's wallpaper in the overview backdrop too
 // (wallpaper.backdrop = true draws a copy for it).

@@ -80,9 +80,17 @@ RowLayout {
         onClicked: Theme.toggleMode()
     }
     IconButton {
+        icon: "settings"
+        tooltip: "Settings"
+        onClicked: {
+            Shell.close();
+            Settings.show("");
+        }
+    }
+    IconButton {
         icon: "lock"
         tooltip: "Lock"
-        onClicked: Shell.show("lock")
+        onClicked: Lock.lock()
     }
     IconButton {
         icon: "power_settings_new"

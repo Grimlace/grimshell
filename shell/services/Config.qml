@@ -31,6 +31,7 @@ Singleton {
     signal calendarChanged
     signal zonesResults(var msg)
     signal imageReady(var msg)
+    signal settingsData(var msg)
     property bool usingFallback: true
     // Last Lua error ({ stage, message }) or null.
     property var error: null
@@ -116,6 +117,9 @@ Singleton {
             break;
         case "image":
             root.imageReady(msg);
+            break;
+        case "settings":
+            root.settingsData(msg);
             break;
         case "widget":
             root.widgetData = Object.assign({}, root.widgetData, { [msg.id]: msg.data });
