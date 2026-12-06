@@ -74,6 +74,22 @@ return {
     locale = nil, -- nil = system locale
   },
 
+  wallpaper = {
+    enabled = true,                -- false: don't draw one (use swww, swaybg, … instead)
+    dir = "~/Pictures/Wallpapers", -- starting folder; "Change" in the dashboard picks another
+    fit = "fill",                  -- fill | fit | center | stretch (the dashboard toggle wins)
+    transition = 600,              -- crossfade, ms
+    backdrop = true,               -- also draw it for niri's overview backdrop (needs the
+                                   -- layer-rule in examples/niri-binds.kdl)
+    folder_picker = { "zenity", "--file-selection", "--directory", "--title=Wallpaper folder" },
+  },
+
+  dashboard = {                    -- opens from the clock
+    tabs = { "calendar", "clock", "media", "wallpapers" },
+    width = 780,
+    height = 500,
+  },
+
   spotlight = {
     roots = { "~" },      -- indexed folders (hidden dirs skipped; .gitignore / .ignore respected)
     -- "default" = default app (xdg-open), or an argv list with {path} {line} {dir},

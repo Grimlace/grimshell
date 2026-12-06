@@ -10,6 +10,7 @@
 //   media      playPause | next | previous | stop | cycle | get
 //   shell      toggle | open | close <controlcenter|dashboard|spotlight|powermenu|…>
 //   theme      toggle | set <dark|light|auto> | get
+//   wallpaper  set <path> | next | prev | random | get | change (folder dialog)
 
 XF86AudioRaiseVolume allow-when-locked=true { spawn "grimshell" "ipc" "audio" "up"; }
 XF86AudioLowerVolume allow-when-locked=true { spawn "grimshell" "ipc" "audio" "down"; }
@@ -26,3 +27,10 @@ XF86AudioPrev  allow-when-locked=true { spawn "grimshell" "ipc" "media" "previou
 
 Mod+A     { spawn "grimshell" "ipc" "shell" "toggle" "controlcenter"; }
 Mod+Space { spawn "grimshell" "ipc" "shell" "toggle" "spotlight"; }
+
+// Outside `binds { }`: grimshell's wallpaper in the overview backdrop too
+// (wallpaper.backdrop = true draws a copy for it).
+// layer-rule {
+//     match namespace="^grimshell-backdrop$"
+//     place-within-backdrop true
+// }

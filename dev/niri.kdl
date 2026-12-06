@@ -13,6 +13,11 @@ input {
     }
 }
 
+layer-rule {
+    match namespace="^grimshell-backdrop$"
+    place-within-backdrop true
+}
+
 layout {
     gaps 12
     center-focused-column "never"

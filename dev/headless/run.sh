@@ -25,7 +25,7 @@ cargo build -q -p vinput -p grimshell --manifest-path "$ROOT/Cargo.toml"
 export GRIMSHELL_ROOT=$ROOT GRIMSHELL_LOG=$OUT/qs.log GRIMSHELL_SHELL=$ROOT/shell
 export PATH=$ROOT/target/debug:$PATH
 export GRIMSHELL_BIN=$ROOT/target/debug/grimshell GRIMSHELL_CONFIG_DIR=${GRIMSHELL_CONFIG_DIR:-$ROOT/dev/config}
-export GRIMSHELL_STATE_DIR=$WORK/state
+export GRIMSHELL_STATE_DIR=${GRIMSHELL_STATE_DIR:-$WORK/state}
 # software rendering only
 export WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman
 export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe

@@ -4,9 +4,11 @@ import Quickshell
 import Quickshell.Wayland
 import qs.bar
 import qs.controlcenter
+import qs.dashboard
 import qs.osd
 import qs.spotlight
 import qs.services
+import qs.wallpaper
 
 ShellRoot {
     Variants {
@@ -16,11 +18,21 @@ ShellRoot {
             id: perScreen
             required property var modelData
 
+            WallpaperWindow {
+                modelData: perScreen.modelData
+            }
+            WallpaperWindow {
+                modelData: perScreen.modelData
+                backdrop: true
+            }
             Bar {
                 id: bar
                 modelData: perScreen.modelData
             }
             ControlCenter {
+                modelData: perScreen.modelData
+            }
+            Dashboard {
                 modelData: perScreen.modelData
             }
             OsdWindow {
