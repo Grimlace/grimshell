@@ -10,8 +10,8 @@ import Quickshell.Io
 //   wallpaper_outputs  { "<output>": path } per-monitor overrides
 //   wallpaper_dir      folder chosen with "Change" (else wallpaper.dir)
 //   wallpaper_fit      fill | fit | center | stretch (else wallpaper.fit)
-// Lua: wallpaper = { enabled, dir, fit, transition, folder_picker }
-// IPC: grimshell ipc wallpaper set <path> | next | prev | random | get | change
+// Lua: wallpaper = { enabled, dir, fit, transition, folder_picker, outputs = { ["DP-1"] = path } }
+// IPC: grimshell ipc wallpaper set <path> | setOn <output> <path> | getOn <output> | next | prev | random | get | change
 Singleton {
     id: root
 
@@ -34,8 +34,21 @@ Singleton {
     readonly property bool loading: folder.status === FolderListModel.Loading
     readonly property bool folderExists: folder.status === FolderListModel.Ready || folder.count > 0
 
+    // wallpaper.outputs in the config: fixed per-monitor wallpapers
+    readonly property var cfgOutputs: cfg.outputs ?? ({})
     function pathFor(screenName: string): string {
-        return outputs[screenName] ?? current;
+        const c = cfgOutputs[screenName];
+        return outputs[screenName] ?? (c ? expand(c) : current);
+    }
+    // does this monitor have its own wallpaper?
+    function hasOwn(screenName: string): bool {
+        return outputs[screenName] !== undefined || cfgOutputs[screenName] !== undefined;
+    }
+    // back to the shared one (a wallpaper.outputs entry still applies)
+    function clearFor(screenName: string) {
+        const o = Object.assign({}, outputs);
+        delete o[screenName];
+        Config.setState("wallpaper_outputs", Object.keys(o).length > 0 ? o : null);
     }
     // everywhere (clears per-monitor overrides)
     function set(path: string) {
@@ -126,6 +139,13 @@ Singleton {
         }
         function get(): string {
             return root.current;
+        }
+        // one monitor only: grimshell ipc wallpaper setOn DP-1 ~/a.jpg
+        function setOn(output: string, path: string): void {
+            root.setFor(output, root.expand(path));
+        }
+        function getOn(output: string): string {
+            return root.pathFor(output);
         }
         function change(): void {
             root.changeFolder();

@@ -13,7 +13,16 @@ Item {
     id: page
 
     property string screenName
-    readonly property string selected: Wallpaper.pathFor(screenName)
+    // which monitor a click sets: "" = all of them (shown with 2+ monitors)
+    property string target: ""
+    readonly property var screens: Quickshell.screens.map(s => s.name)
+    readonly property string selected: target ? Wallpaper.pathFor(target) : Wallpaper.current
+    function apply(path: string) {
+        if (target)
+            Wallpaper.setFor(target, path);
+        else
+            Wallpaper.set(path);
+    }
     // thumbnails only once the dashboard has been opened (not at boot)
     property bool seen: false
     Component.onCompleted: seen = Shell.open === "dashboard"
@@ -87,6 +96,23 @@ Item {
                 color: Theme.textMuted
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeSmall
+            }
+            Segmented {
+                visible: page.screens.length > 1
+                implicitWidth: 96 + page.screens.length * 76
+                implicitHeight: 28
+                options: [{ key: "", label: "All monitors" }].concat(page.screens.map(n => ({ key: n, label: n })))
+                current: page.target
+                onPicked: k => page.target = k
+            }
+            QuickTile {
+                visible: page.target !== "" && Wallpaper.outputs[page.target] !== undefined
+                implicitWidth: 120
+                implicitHeight: 28
+                icon: "link"
+                label: "Use shared"
+                tooltip: "Show the same wallpaper as the other monitors"
+                onClicked: Wallpaper.clearFor(page.target)
             }
             Item {
                 Layout.fillWidth: true
@@ -204,12 +230,12 @@ Item {
                         if (e.button === Qt.RightButton)
                             Wallpaper.setFor(page.screenName, th.modelData);
                         else
-                            Wallpaper.set(th.modelData);
+                            page.apply(th.modelData);
                     }
                 }
                 Tooltip {
                     target: th
-                    text: "Left: set wallpaper · Right: this monitor only"
+                    text: page.target ? `Left: set on ${page.target} · Right: this monitor only` : "Left: set everywhere · Right: this monitor only"
                     show: mouse.containsMouse
                 }
             }
