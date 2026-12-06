@@ -1,0 +1,526 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>qs-desktop style v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;700&family=Doto:wght@700;900&family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,300..500,0..1&display=block" rel="stylesheet">
+<style>
+:root {
+  --rosewater:#f5e0dc; --mauve:#cba6f7; --red:#f38ba8; --peach:#fab387; --yellow:#f9e2af;
+  --green:#a6e3a1; --teal:#94e2d5; --sky:#89dceb; --blue:#89b4fa; --lavender:#b4befe;
+  --text:#cdd6f4; --sub1:#bac2de; --sub0:#a6adc8; --ov2:#9399b2; --ov1:#7f849c; --ov0:#6c7086;
+  --s2:#585b70; --s1:#45475a; --s0:#313244; --base:#1e1e2e; --mantle:#181825; --crust:#11111b;
+}
+/* ---------- page controls (outside the mock desktop) ---------- */
+.picker { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; font:500 12.5px/1 var(--font-sans); align-items:center; }
+.picker button, .picker select {
+  border:1px solid var(--border); background:transparent; color:var(--foreground);
+  padding:7px 11px; border-radius:999px; cursor:pointer; font:inherit;
+}
+.picker select { padding:6px 8px; }
+.picker select option { background:var(--popover, #1e1e2e); color:var(--foreground); }
+.picker button.on { background:var(--primary); color:var(--primary-foreground); border-color:transparent; }
+.picker .lbl { color:var(--muted-foreground, var(--muted)); margin:0 2px 0 6px; }
+.hint { color:var(--muted-foreground, var(--muted)); font:12px/1.5 var(--font-sans); margin:8px 2px 0; }
+.notes { margin-top:12px; font:13px/1.55 var(--font-sans); }
+.notes h3 { margin:14px 0 4px; font-size:14px; }
+.notes ul { margin:0; padding-left:18px; }
+.notes pre { background:var(--code-background, rgba(127,127,127,.12)); padding:12px 14px; border-radius:var(--radius); font:12px/1.5 var(--font-mono); overflow:auto; margin:6px 0 0; }
+
+/* ---------- desktop stage 1280×720 scaled to fit ---------- */
+.frame-wrap { position:relative; width:100%; border-radius:var(--radius); overflow:hidden; }
+.stage {
+  position:absolute; left:0; top:0; width:1280px; height:720px; transform-origin:0 0; overflow:hidden; user-select:none;
+  color:var(--text);
+  --f-ui: Inter, sans-serif; --f-mono: 'JetBrains Mono', monospace; --f-clock: 'JetBrains Mono', monospace;
+  font-family:var(--f-ui);
+  --ease: cubic-bezier(.2,.8,.2,1); --spring: cubic-bezier(.34,1.32,.64,1); --dur:200ms;
+  --glass: rgba(24,24,37,.78); --line: rgba(108,112,134,.32); --ink: var(--sub0); /* icon ink (mono) */
+  --accent: var(--mauve);
+}
+.wall { position:absolute; inset:0;
+  background:
+    radial-gradient(900px 500px at 78% 85%, rgba(203,166,247,.26), transparent 60%),
+    radial-gradient(700px 500px at 10% 20%, rgba(137,180,250,.18), transparent 60%),
+    linear-gradient(160deg, #181825, #11111b); }
+.win { position:absolute; background:rgba(24,24,37,.9); border:1px solid #313244; border-radius:12px; }
+.win .ln { height:8px; margin:14px 16px 0; border-radius:4px; background:#313244; }
+.ms { font-family:'Material Symbols Rounded'; font-weight:400; font-style:normal; line-height:1; letter-spacing:0;
+      font-variation-settings:'FILL' 0,'wght' 400,'opsz' 20; display:inline-block; vertical-align:middle; }
+.ms.fill { font-variation-settings:'FILL' 1,'wght' 400,'opsz' 20; }
+.mono { font-family:var(--f-mono); }
+
+/* app icons: monochrome by default, colourful as an option */
+.app { width:18px; height:18px; border-radius:5px; display:inline-grid; place-items:center; flex:none;
+       background:var(--s0); color:var(--ink); box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); }
+.app .ms { font-size:13px; font-variation-settings:'FILL' 1,'wght' 500,'opsz' 20; }
+.stage.color-icons .app { background:var(--c); color:var(--crust); box-shadow:none; }
+
+/* ---------- bar ---------- */
+.bar { position:absolute; left:0; right:0; top:0; height:34px; display:flex; align-items:center; gap:6px; padding:0 10px; z-index:5;
+  background:var(--glass); backdrop-filter:blur(18px) saturate(1.4); -webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border-bottom:1px solid var(--line); }
+.bar .grow { flex:1; }
+.bar .center { position:absolute; left:50%; transform:translateX(-50%); }
+.item { display:flex; align-items:center; gap:7px; height:24px; padding:0 8px; border-radius:12px; cursor:pointer; position:relative; color:var(--ink);
+  transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease), color var(--dur); }
+.item:hover { background:rgba(255,255,255,.06); color:var(--text); }
+.item .ms { font-size:16px; }
+.item.on { background:rgba(255,255,255,.08); color:var(--text); }
+/* islands option: every item gets its own soft capsule */
+.stage.islands .bar .item { background:rgba(49,50,68,.75); box-shadow: inset 0 0 0 1px rgba(255,255,255,.035); }
+.stage.islands .bar .item:hover, .stage.islands .bar .item.on { background:rgba(69,71,90,.85); }
+.stage.islands .bar .ws-wrap { background:rgba(49,50,68,.75); box-shadow: inset 0 0 0 1px rgba(255,255,255,.035); }
+.batt { font:600 11px var(--f-mono); font-variant-numeric:tabular-nums; }
+.clock { font-family:var(--f-clock); font-size:12.5px; font-weight:500; color:var(--text); font-variant-numeric:tabular-nums; letter-spacing:.01em; }
+.stage.led .clock { font-family:Doto, monospace; font-weight:900; font-size:15px; letter-spacing:.05em; text-shadow:0 0 10px rgba(205,214,244,.35); }
+
+/* workspaces: dots; the active one stretches into a pill */
+.ws-wrap { display:flex; align-items:center; gap:6px; height:24px; padding:0 9px; border-radius:12px; }
+.dot { height:8px; width:8px; border-radius:4px; background:var(--s2); cursor:pointer; position:relative;
+       transition: width 380ms var(--spring), background 200ms var(--ease), box-shadow 200ms; }
+.dot.empty { background:transparent; box-shadow: inset 0 0 0 1.5px var(--s1); }
+.dot:hover { background:var(--ov1); }
+.dot.active { width:24px; background:var(--accent); box-shadow:0 0 10px -2px rgba(203,166,247,.6); }
+.dot.urgent { background:var(--red); }
+.title { font-size:12.5px; color:var(--sub0); }
+.wspop { position:absolute; top:40px; z-index:9; width:230px; padding:6px; border-radius:12px; background:rgba(24,24,37,.94);
+  backdrop-filter:blur(20px); box-shadow: inset 0 0 0 1px rgba(147,153,178,.25), 0 16px 34px -12px rgba(0,0,0,.75);
+  opacity:0; transform:translateY(-4px) scale(.97); transform-origin:top left; pointer-events:none;
+  transition: opacity 140ms var(--ease), transform 260ms var(--spring), left 260ms var(--spring); }
+.wspop.show { opacity:1; transform:none; pointer-events:auto; }
+.wspop .hd { font:700 10px var(--f-mono); letter-spacing:.08em; color:var(--ov1); padding:4px 8px 6px; text-transform:uppercase; display:flex; }
+.wspop .hd span:last-child { margin-left:auto; color:var(--s2); }
+.wspop .r { display:flex; align-items:center; gap:9px; height:30px; padding:0 8px; border-radius:8px; font-size:12.5px; cursor:pointer; }
+.wspop .r:hover { background:rgba(255,255,255,.06); }
+.wspop .r.f { background:rgba(203,166,247,.12); }
+.wspop .r .t { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--sub0); }
+.wspop .r .t b { color:var(--text); font-weight:500; }
+.wspop .none { font-size:12px; color:var(--ov0); padding:6px 8px 8px; }
+
+/* ---------- popups ---------- */
+.pop { position:absolute; z-index:10; opacity:0; pointer-events:none; border-radius:16px;
+  background:rgba(24,24,37,.92); backdrop-filter:blur(26px) saturate(1.4); -webkit-backdrop-filter:blur(26px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), inset 0 0 0 1px rgba(147,153,178,.22), 0 24px 60px -16px rgba(0,0,0,.75), 0 4px 14px rgba(0,0,0,.25); }
+.pop.open { opacity:1; pointer-events:auto; }
+
+/* control center: slides in from the right edge, can take most of the screen */
+.cc { right:8px; top:42px; width:820px; height:670px; display:flex; flex-direction:column; overflow:hidden;
+  transform:translateX(56px); transition: transform 460ms var(--spring), opacity 200ms var(--ease); }
+.cc.open { transform:none; }
+.cc .top { display:flex; align-items:center; gap:12px; padding:14px 16px 10px; }
+.avatar { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:var(--s0); color:var(--ink); box-shadow: inset 0 0 0 1px var(--s1); }
+.cc .who { font-weight:600; font-size:14px; } .cc .who span { color:var(--ov1); font-weight:400; }
+.cc .meta { font:11px var(--f-mono); color:var(--ov1); margin-top:2px; }
+.ibtn { width:32px; height:32px; border-radius:10px; display:grid; place-items:center; color:var(--ink); cursor:pointer; box-shadow: inset 0 0 0 1px var(--s1);
+  transition: all var(--dur) var(--ease); }
+.ibtn:hover { background:rgba(255,255,255,.06); color:var(--text); }
+.ibtn.danger:hover { color:var(--red); box-shadow: inset 0 0 0 1px rgba(243,139,168,.5); }
+.ibtn .ms { font-size:18px; }
+
+/* hero sliders */
+.heroes { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 16px 12px; }
+.hs { position:relative; height:40px; border-radius:12px; background:var(--s0); overflow:hidden; cursor:pointer; box-shadow: inset 0 0 0 1px rgba(255,255,255,.03); }
+.hs i { position:absolute; left:0; top:0; bottom:0; background:linear-gradient(90deg, rgba(203,166,247,.10), rgba(203,166,247,.24)); border-right:2px solid var(--accent);
+  transition: width 120ms var(--ease); }
+.hs .lab { position:absolute; inset:0; display:flex; align-items:center; gap:10px; padding:0 12px; font-size:13px; }
+.hs .lab .ms { font-size:19px; color:var(--text); }
+.hs .lab .v { margin-left:auto; font:500 12px var(--f-mono); color:var(--sub0); }
+
+.cols { flex:1; display:grid; grid-template-columns:1.12fr 1fr; gap:0; min-height:0; border-top:1px solid var(--line); }
+.col { overflow:auto; padding:4px 0 12px; scrollbar-width:thin; scrollbar-color:var(--s1) transparent; }
+.col + .col { border-left:1px solid var(--line); }
+
+/* collapsible section (Genera-ish titled frame header) */
+.sect { margin:8px 12px 0; border-radius:12px; box-shadow: inset 0 0 0 1px var(--s0); }
+.sect > .hd { display:flex; align-items:center; gap:8px; height:36px; padding:0 8px 0 12px; cursor:pointer; border-radius:12px; }
+.sect > .hd:hover { background:rgba(255,255,255,.03); }
+.sect > .hd .t { font:700 10.5px var(--f-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--sub0); }
+.sect > .hd .sum { font-size:12px; color:var(--ov1); margin-left:auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:60%;
+  opacity:0; transform:translateX(6px); transition: opacity 200ms var(--ease), transform 300ms var(--spring); }
+.sect.closed > .hd .sum { opacity:1; transform:none; }
+.sect > .hd .chev { color:var(--ov0); font-size:18px; transition: transform 320ms var(--spring); margin-left:6px; }
+.sect:not(.closed) > .hd .chev { margin-left:auto; }
+.sect.closed > .hd .chev { transform:rotate(-90deg); }
+.sect > .bd { display:grid; grid-template-rows:1fr; transition: grid-template-rows 340ms var(--ease), opacity 220ms var(--ease); }
+.sect.closed > .bd { grid-template-rows:0fr; opacity:0; }
+.sect > .bd > div { overflow:hidden; }
+.sect .inner { padding:0 6px 8px; }
+
+.sub { font:700 9.5px var(--f-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ov0); padding:8px 8px 4px; }
+.list { position:relative; }
+.hl { position:absolute; left:0; right:0; top:0; border-radius:8px; background:rgba(255,255,255,.06); pointer-events:none; opacity:0;
+  transition: transform 300ms var(--spring), height 200ms var(--ease), opacity 120ms; }
+.row { display:flex; align-items:center; gap:10px; min-height:32px; padding:0 8px; border-radius:8px; position:relative; z-index:1; cursor:pointer; font-size:12.5px; }
+.row .ms { font-size:18px; color:var(--ink); }
+.row .g { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.row .m { font:11px var(--f-mono); color:var(--ov1); font-variant-numeric:tabular-nums; }
+.row .sm { font-size:11px; color:var(--ov1); display:block; margin-top:1px; }
+.row.sel .ms.radio { color:var(--accent); }
+.row .name { width:74px; flex:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.slider { flex:1; height:4px; border-radius:2px; background:var(--s1); position:relative; cursor:pointer; }
+.slider i { position:absolute; left:0; top:0; bottom:0; border-radius:2px; background:var(--sub0); }
+.row:hover .slider i { background:var(--accent); }
+.slider b { position:absolute; top:50%; width:4px; height:14px; margin:-7px 0 0 -2px; border-radius:2px; background:var(--text);
+  transition: height 220ms var(--spring), margin 220ms var(--spring); }
+.slider:hover b { height:18px; margin-top:-9px; }
+.mute { width:24px; height:24px; border-radius:7px; display:grid; place-items:center; }
+.mute:hover { background:rgba(255,255,255,.06); }
+.mute.off .ms { color:var(--red); }
+.devchip { font:10.5px var(--f-mono); color:var(--ov1); padding:2px 6px; border-radius:6px; box-shadow: inset 0 0 0 1px var(--s1); white-space:nowrap; }
+
+.tog { width:30px; height:17px; border-radius:9px; position:relative; flex:none; cursor:pointer; background:var(--s1); transition: background var(--dur) var(--ease); }
+.tog::after { content:''; position:absolute; top:2px; left:2px; width:13px; height:13px; border-radius:50%; background:var(--ov2); transition: transform 360ms var(--spring), background var(--dur); }
+.tog.on { background:rgba(203,166,247,.45); } .tog.on::after { transform:translateX(13px); background:var(--text); }
+
+.media { margin:10px 12px 0; padding:12px; border-radius:12px; display:flex; gap:12px; align-items:center;
+  background:linear-gradient(120deg, rgba(49,50,68,.9), rgba(49,50,68,.4)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); }
+.art { width:52px; height:52px; border-radius:10px; flex:none; background:
+  radial-gradient(30px 30px at 30% 30%, rgba(203,166,247,.7), transparent), radial-gradient(40px 40px at 80% 90%, rgba(137,180,250,.6), transparent), var(--s1); }
+.media .g { flex:1; min-width:0; }
+.media .tt { font-weight:600; font-size:13px; } .media .ar { font-size:12px; color:var(--ov1); }
+.prog { height:3px; border-radius:2px; background:var(--s1); margin-top:8px; position:relative; } .prog i { position:absolute; left:0; top:0; bottom:0; width:38%; background:var(--sub0); border-radius:2px; }
+.media .ctl { display:flex; gap:2px; } .media .ctl .ibtn { box-shadow:none; width:30px; height:30px; }
+
+.displays { display:flex; gap:8px; padding:4px 6px 8px; align-items:flex-end; }
+.mon { flex:1; border-radius:10px; padding:10px; box-shadow: inset 0 0 0 1px var(--s1); cursor:pointer; transition: box-shadow var(--dur); }
+.mon:hover { box-shadow: inset 0 0 0 1px var(--ov0); }
+.mon.pri { box-shadow: inset 0 0 0 1px rgba(203,166,247,.6); }
+.mon .scr { border-radius:5px; background:linear-gradient(160deg, var(--s1), var(--s0)); margin-bottom:8px; }
+.mon .n { font:700 11px var(--f-mono); } .mon .d { font:10.5px var(--f-mono); color:var(--ov1); margin-top:2px; }
+
+.qgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:4px 6px 8px; }
+.q { display:flex; align-items:center; gap:8px; height:36px; padding:0 10px; border-radius:10px; font-size:12px; cursor:pointer; color:var(--sub0);
+  box-shadow: inset 0 0 0 1px var(--s0); transition: all var(--dur) var(--ease); }
+.q .ms { font-size:17px; }
+.q:hover { box-shadow: inset 0 0 0 1px var(--s1); color:var(--text); }
+.q.on { background:rgba(203,166,247,.16); color:var(--text); box-shadow: inset 0 0 0 1px rgba(203,166,247,.45); }
+.q.on .ms { color:var(--accent); }
+.seg { display:flex; padding:3px; margin:2px 6px 8px; border-radius:10px; background:var(--s0); position:relative; }
+.seg span { flex:1; text-align:center; font-size:11.5px; height:26px; line-height:26px; cursor:pointer; position:relative; z-index:1; color:var(--ov1); transition: color 200ms; }
+.seg span.on { color:var(--text); }
+.seg .knob { position:absolute; top:3px; bottom:3px; border-radius:8px; background:var(--s2); transition: left 360ms var(--spring), width 360ms var(--spring); }
+
+/* calendar + notifications */
+.cal { top:42px; left:50%; width:300px; margin-left:-150px; transform:translateY(-6px) scale(.98); transform-origin:top center; transition: transform 300ms var(--spring), opacity 160ms; }
+.cal.open, .toast.open { transform:none; }
+.calhd { display:flex; align-items:center; padding:12px 10px 4px 16px; font-weight:600; font-size:13.5px; }
+.calhd .sp { flex:1; }
+.calg { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; padding:4px 12px 10px; font-size:12px; text-align:center; }
+.calg span { height:32px; display:grid; place-items:center; position:relative; cursor:pointer; border-radius:9px; transition: background var(--dur); font-variant-numeric:tabular-nums; }
+.calg span:not(.dn):hover { background:rgba(255,255,255,.06); }
+.calg .dn { color:var(--ov0); height:22px; font:10px var(--f-mono); cursor:default; }
+.calg .o { color:var(--s2); }
+.calg .today { box-shadow: inset 0 0 0 1px var(--accent); color:var(--accent); font-weight:700; }
+.calg .ev::after { content:''; position:absolute; bottom:5px; width:4px; height:4px; border-radius:2px; background:var(--ov1); }
+.toast { right:8px; top:42px; width:350px; padding:6px; transform:translateX(30px); transition: transform 420ms var(--spring), opacity 180ms; }
+
+.mousedoc { position:absolute; left:0; right:0; bottom:0; height:20px; display:flex; align-items:center; gap:22px; padding:0 12px; z-index:6;
+  font:10.5px var(--f-mono); color:var(--ov1); background:rgba(17,17,27,.82); backdrop-filter:blur(12px);
+  transform:translateY(100%); transition: transform 220ms var(--ease); }
+.mousedoc.show { transform:none; } .mousedoc b { color:var(--text); }
+.stage.no-doc .mousedoc { display:none; }
+</style>
+</head>
+<body>
+<div class="picker" id="picker">
+  <button data-open="cc" class="on">Control center</button>
+  <button data-open="cal">Calendar</button>
+  <button data-open="toast">Notification</button>
+  <span class="lbl">Options</span>
+  <button data-tw="islands">Item islands</button>
+  <button data-tw="color-icons">Colour icons</button>
+  <button data-tw="led">LED clock</button>
+  <button data-tw="title">Window title</button>
+  <button data-tw="no-doc">Hide mouse doc</button>
+  <span class="lbl">Fonts</span>
+  <select id="fonts">
+    <option value="split">Inter + JetBrains Mono (per role)</option>
+    <option value="mono">JetBrains Mono everywhere</option>
+    <option value="inter">Inter everywhere</option>
+    <option value="plex">IBM Plex Sans + Plex Mono</option>
+  </select>
+</div>
+
+<div class="frame-wrap" id="wrap">
+<div class="stage" id="stage">
+  <div class="wall"></div>
+  <div class="win" style="left:14px;top:46px;width:618px;height:658px"><div class="ln" style="width:40%"></div><div class="ln" style="width:72%"></div><div class="ln" style="width:55%"></div></div>
+  <div class="win" style="left:646px;top:46px;width:620px;height:658px"><div class="ln" style="width:60%"></div><div class="ln" style="width:35%"></div></div>
+
+  <div class="bar">
+    <div class="ws-wrap" id="ws" data-doc="L: Focus workspace|Hover: Show apps|Scroll: Cycle"></div>
+    <div class="item title" id="title" style="display:none" data-doc="L: Window list|M: Close window"></div>
+    <div class="grow"></div>
+    <div class="center"><div class="item clock" data-pop="cal" data-doc="L: Calendar|R: Clock format">Sat 05 Dec  22:13</div></div>
+    <div class="item" data-doc="L: Activate|R: Menu|M: Secondary"><span class="ms">forum</span></div>
+    <div class="item" data-doc="L: Activate|R: Menu"><span class="ms">music_note</span></div>
+    <div class="item" data-doc="L: Clipboard history"><span class="ms">content_paste</span></div>
+    <div class="item" id="statusBtn" data-pop="cc" data-doc="L: Control center|Scroll: Volume|M: Mute">
+      <span class="ms">wifi</span><span class="ms">bluetooth</span><span class="ms">volume_up</span><span class="batt">96%</span><span class="ms" style="font-size:14px;margin-left:-5px">bolt</span>
+    </div>
+    <div class="item" data-pop="toast" data-doc="L: Notifications|R: Do not disturb"><span class="ms">notifications</span></div>
+    <div class="item" data-doc="L: Power menu|R: Lock"><span class="ms">power_settings_new</span></div>
+  </div>
+  <div class="wspop" id="wspop"></div>
+
+  <!-- ================= CONTROL CENTER ================= -->
+  <div class="pop cc" id="cc">
+    <div class="top">
+      <div class="avatar"><span class="ms fill">person</span></div>
+      <div><div class="who">grim <span>@ lace</span></div><div class="meta">niri · up 1d 8h 29m · 96% charging</div></div>
+      <div style="flex:1"></div>
+      <div class="ibtn" data-doc="L: Screenshot region|R: Full screen"><span class="ms">screenshot_region</span></div>
+      <div class="ibtn" data-doc="L: Color picker"><span class="ms">colorize</span></div>
+      <div class="ibtn" data-doc="L: Settings"><span class="ms">settings</span></div>
+      <div class="ibtn" data-doc="L: Lock screen"><span class="ms">lock</span></div>
+      <div class="ibtn danger" data-doc="L: Power menu"><span class="ms">power_settings_new</span></div>
+    </div>
+    <div class="heroes">
+      <div class="hs" data-doc="Drag: Master volume|Scroll: ±5%|M: Mute"><i style="width:52%"></i><div class="lab"><span class="ms">volume_up</span>Volume<span class="v">52%</span></div></div>
+      <div class="hs" data-doc="Drag: Brightness|Scroll: ±5%"><i style="width:70%"></i><div class="lab"><span class="ms">brightness_6</span>Brightness<span class="v">70%</span></div></div>
+    </div>
+
+    <div class="cols">
+      <!-- left: everything sound -->
+      <div class="col">
+        <div class="media" data-doc="L: Play/Pause|Scroll: Seek|R: Switch player">
+          <div class="art"></div>
+          <div class="g"><div class="tt">Weightless</div><div class="ar">Marconi Union · Spotify</div><div class="prog"><i></i></div></div>
+          <div class="ctl"><div class="ibtn"><span class="ms">skip_previous</span></div><div class="ibtn"><span class="ms fill">pause</span></div><div class="ibtn"><span class="ms">skip_next</span></div></div>
+        </div>
+
+        <div class="sect" data-sum="Speakers · 52% · 3 apps">
+          <div class="hd"><span class="t">Sound</span><span class="sum"></span><span class="ms chev">expand_more</span></div>
+          <div class="bd"><div><div class="inner">
+            <div class="sub">Applications</div>
+            <div class="list"><div class="hl"></div>
+              <div class="row" data-doc="Drag: App volume|L icon: Mute|R: Move to device"><span class="app" style="--c:var(--peach)"><span class="ms">public</span></span><span class="name">Helium</span><div class="slider"><i style="width:80%"></i><b style="left:80%"></b></div><span class="m">80</span><span class="devchip">Speakers</span></div>
+              <div class="row" data-doc="Drag: App volume|L icon: Mute|R: Move to device"><span class="app" style="--c:var(--green)"><span class="ms">music_note</span></span><span class="name">Spotify</span><div class="slider"><i style="width:40%"></i><b style="left:40%"></b></div><span class="m">40</span><span class="devchip">Speakers</span></div>
+              <div class="row" data-doc="Drag: App volume|L icon: Mute|R: Move to device"><span class="app" style="--c:var(--blue)"><span class="ms">forum</span></span><span class="name">Vesktop</span><div class="slider"><i style="width:65%"></i><b style="left:65%"></b></div><span class="m">65</span><span class="devchip">Headset</span></div>
+            </div>
+            <div class="sub">Output</div>
+            <div class="list"><div class="hl"></div>
+              <div class="row sel" data-doc="L: Set default output"><span class="ms radio fill">radio_button_checked</span><span class="g">Speakers<span class="sm">500 Series Chipset · Analog</span></span><span class="m">52%</span></div>
+              <div class="row" data-doc="L: Set default output"><span class="ms radio">radio_button_unchecked</span><span class="g">WH-1000XM4<span class="sm">Bluetooth · A2DP</span></span><span class="m">—</span></div>
+              <div class="row" data-doc="L: Set default output"><span class="ms radio">radio_button_unchecked</span><span class="g">HDMI / DisplayPort<span class="sm">Navi 21 · Digital stereo</span></span><span class="m">—</span></div>
+            </div>
+            <div class="sub">Input</div>
+            <div class="list"><div class="hl"></div>
+              <div class="row" data-doc="Drag: Mic gain|L icon: Mute mic"><span class="mute"><span class="ms">mic</span></span><div class="slider"><i style="width:35%"></i><b style="left:35%"></b></div><span class="m">35</span></div>
+              <div class="row sel" data-doc="L: Set default input"><span class="ms radio fill">radio_button_checked</span><span class="g">Microphone<span class="sm">500 Series Chipset · Analog</span></span></div>
+            </div>
+          </div></div></div>
+        </div>
+      </div>
+
+      <!-- right: connections, display, quick -->
+      <div class="col">
+        <div class="sect" data-sum="CASTILLO 5G · 53%">
+          <div class="hd"><span class="t">Wi-Fi</span><span class="sum"></span><span class="tog on" style="margin-left:auto"></span><span class="ms chev">expand_more</span></div>
+          <div class="bd"><div><div class="inner"><div class="list"><div class="hl"></div>
+            <div class="row sel" data-doc="L: Details|R: Forget"><span class="ms">wifi</span><span class="g">CASTILLO 5G<span class="sm">Connected · WPA3 · 5 GHz</span></span><span class="m">53%</span></div>
+            <div class="row" data-doc="L: Connect"><span class="ms">wifi_2_bar</span><span class="g">CASTILLO</span><span class="ms" style="font-size:14px">lock</span><span class="m">41%</span></div>
+            <div class="row" data-doc="L: Connect"><span class="ms">wifi_1_bar</span><span class="g">Familia_Rojas</span><span class="ms" style="font-size:14px">lock</span><span class="m">18%</span></div>
+          </div></div></div></div>
+        </div>
+
+        <div class="sect" data-sum="2 connected">
+          <div class="hd"><span class="t">Bluetooth</span><span class="sum"></span><span class="tog on" style="margin-left:auto"></span><span class="ms chev">expand_more</span></div>
+          <div class="bd"><div><div class="inner"><div class="list"><div class="hl"></div>
+            <div class="row sel" data-doc="L: Disconnect|R: Device menu"><span class="ms">headphones</span><span class="g">WH-1000XM4<span class="sm">Connected · battery 80%</span></span><span class="ms" style="font-size:16px">battery_5_bar</span></div>
+            <div class="row sel" data-doc="L: Disconnect|R: Device menu"><span class="ms">keyboard</span><span class="g">Keychron K3<span class="sm">Connected · battery 45%</span></span><span class="ms" style="font-size:16px">battery_3_bar</span></div>
+            <div class="row" data-doc="L: Connect|R: Device menu"><span class="ms">smartphone</span><span class="g">Pixel 8<span class="sm">Paired</span></span></div>
+          </div></div></div></div>
+        </div>
+
+        <div class="sect closed" data-sum="2 displays · eDP-1 primary">
+          <div class="hd"><span class="t">Displays</span><span class="sum"></span><span class="ms chev">expand_more</span></div>
+          <div class="bd"><div><div class="inner">
+            <div class="displays">
+              <div class="mon pri" data-doc="L: Display settings|R: Make primary"><div class="scr" style="height:52px"></div><div class="n">eDP-1</div><div class="d">1920×1080 · 60Hz · ×1.25</div></div>
+              <div class="mon" data-doc="L: Display settings|R: Make primary"><div class="scr" style="height:64px"></div><div class="n">HDMI-A-1</div><div class="d">2560×1440 · 144Hz · ×1</div></div>
+            </div>
+            <div class="list"><div class="hl"></div>
+              <div class="row" data-doc="L: Toggle night light|Drag: Temperature"><span class="ms">bedtime</span><span class="g">Night light</span><span class="m">4500K</span><span class="tog"></span></div>
+            </div>
+          </div></div></div>
+        </div>
+
+        <div class="sect" data-sum="Balanced · Awake">
+          <div class="hd"><span class="t">Quick settings</span><span class="sum"></span><span class="ms chev">expand_more</span></div>
+          <div class="bd"><div><div class="inner">
+            <div class="sub">Power profile</div>
+            <div class="seg" id="seg"><div class="knob"></div><span>Saver</span><span class="on">Balanced</span><span>Performance</span></div>
+            <div class="qgrid">
+              <div class="q" data-doc="L: Toggle do not disturb"><span class="ms">do_not_disturb_on</span>DND</div>
+              <div class="q on" data-doc="L: Toggle idle inhibitor"><span class="ms">coffee</span>Awake</div>
+              <div class="q" data-doc="L: Toggle airplane mode"><span class="ms">flight</span>Airplane</div>
+              <div class="q" data-doc="L: Start/stop recording"><span class="ms">screen_record</span>Record</div>
+              <div class="q" data-doc="L: Toggle VPN"><span class="ms">vpn_lock</span>VPN</div>
+              <div class="q" data-doc="L: Toggle mic mute"><span class="ms">mic_off</span>Mic mute</div>
+            </div>
+          </div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- calendar -->
+  <div class="pop cal" id="cal">
+    <div class="calhd"><span>December 2026</span><span class="sp"></span><div class="item"><span class="ms">chevron_left</span></div><div class="item"><span class="ms">chevron_right</span></div></div>
+    <div class="calg" id="calg"></div>
+    <div class="sect" style="margin:0 12px 12px"><div class="hd"><span class="t">Today</span><span class="ms chev" style="margin-left:auto">add</span></div>
+      <div class="bd"><div><div class="inner"><div class="list"><div class="hl"></div>
+        <div class="row" data-doc="L: Edit event|R: Delete"><span style="width:3px;height:22px;border-radius:2px;background:var(--accent)"></span><span class="g">Dentist<span class="sm">16:30 – 17:15</span></span></div>
+      </div></div></div></div></div>
+  </div>
+
+  <!-- notification -->
+  <div class="pop toast" id="toast">
+    <div class="list"><div class="hl"></div>
+      <div class="row" style="padding:10px;align-items:flex-start" data-doc="L: Open|M: Dismiss|R: Actions">
+        <span class="app" style="--c:var(--blue);width:30px;height:30px;border-radius:9px"><span class="ms" style="font-size:18px">forum</span></span>
+        <div class="g" style="white-space:normal"><div style="display:flex"><b style="font-size:13px;font-weight:600">Vesktop</b><span class="m" style="margin-left:auto">now</span></div>
+          <div style="font-size:12.5px;color:var(--sub0);margin-top:2px">nebula: did you push the quickshell config?</div></div>
+      </div>
+    </div>
+    <div class="qgrid" style="grid-template-columns:1fr 1fr;padding:2px 4px 4px"><div class="q" style="justify-content:center">Reply</div><div class="q" style="justify-content:center">Mark read</div></div>
+  </div>
+
+  <div class="mousedoc" id="md"></div>
+</div>
+</div>
+<p class="hint">Hover the workspace dots to see their apps; click a dot to switch. In the control center, click section headers to collapse them; sliders, toggles and the power profile work.</p>
+
+<div class="notes">
+  <h3>How the options map to Lua</h3>
+<pre>-- settings.lua
+theme = {
+  fonts = { ui = "Inter", mono = "JetBrains Mono", clock = "JetBrains Mono" },
+  -- or one font for everything:   font = "JetBrains Mono"
+  icons = "mono",            -- "mono" | "color"
+},
+bar = {
+  items_style = "plain",     -- "plain" | "islands"  (a capsule behind each item)
+  left   = { "workspaces" }, -- add "window_title" to show the focused app
+  center = { { "clock", font = "Doto" } },   -- per-item font override
+},
+workspaces = { style = "dots", hover_preview = true },
+control_center = {
+  width = 820,
+  sections = { "media", "sound", "wifi", "bluetooth", "displays", "quick" },
+  collapsed = { "displays" },
+},</pre>
+</div>
+
+<script>
+const stage = document.getElementById('stage'), wrap = document.getElementById('wrap');
+function fit(){ const s = wrap.clientWidth/1280; stage.style.transform = `scale(${s})`; wrap.style.height = 720*s+'px'; }
+new ResizeObserver(fit).observe(wrap); fit();
+
+/* ---------- workspaces ---------- */
+const APPS = { kitty:['terminal','var(--green)'], helium:['public','var(--peach)'], helix:['code','var(--blue)'], vesktop:['forum','var(--sky)'], spotify:['music_note','var(--green)'] };
+const WS = [
+  { n:1, wins:[['kitty','kitty','~/Documents/projects/qs-desktop'], ['helium','Helium','Quickshell docs']], f:0 },
+  { n:2, wins:[['helix','Helix','shell/bar/Bar.qml'], ['kitty','kitty','just dev'], ['kitty','kitty','btop']] },
+  { n:3, wins:[['vesktop','Vesktop','#dotfiles'], ['spotify','Spotify','Weightless']], urgent:true },
+  { n:4, wins:[] }, { n:5, wins:[] },
+];
+let active = 0;
+const wsEl = document.getElementById('ws'), pop = document.getElementById('wspop'), titleEl = document.getElementById('title');
+const appIcon = (a, size) => `<span class="app" style="--c:${APPS[a][1]}${size?`;width:${size}px;height:${size}px`:''}"><span class="ms">${APPS[a][0]}</span></span>`;
+function renderWs(){
+  wsEl.innerHTML = WS.map((w,i) => `<div class="dot ${i===active?'active':''} ${w.wins.length?'':'empty'} ${w.urgent&&i!==active?'urgent':''}" data-i="${i}"></div>`).join('');
+  const w = WS[active], f = w.wins[w.f??0];
+  titleEl.innerHTML = f ? `${appIcon(f[0])}<span>${f[1]} — ${f[2]}</span>` : '<span style="opacity:.6">empty</span>';
+}
+let hideT;
+wsEl.addEventListener('mouseover', e => {
+  const d = e.target.closest('.dot'); if (!d) return; clearTimeout(hideT);
+  const w = WS[+d.dataset.i];
+  pop.innerHTML = `<div class="hd"><span>Workspace ${w.n}</span><span>${w.wins.length} window${w.wins.length===1?'':'s'}</span></div>` +
+    (w.wins.length ? w.wins.map((x,j) => `<div class="r ${+d.dataset.i===active&&j===(w.f??0)?'f':''}">${appIcon(x[0])}<span class="t"><b>${x[1]}</b> · ${x[2]}</span></div>`).join('') : '<div class="none">No windows</div>');
+  const r = d.getBoundingClientRect(), s = stage.getBoundingClientRect(), k = s.width/1280;
+  pop.style.left = Math.max(8, (r.left - s.left)/k - 14) + 'px'; pop.classList.add('show');
+});
+wsEl.addEventListener('mouseleave', () => hideT = setTimeout(() => pop.classList.remove('show'), 180));
+pop.addEventListener('mouseenter', () => clearTimeout(hideT));
+pop.addEventListener('mouseleave', () => pop.classList.remove('show'));
+wsEl.addEventListener('click', e => { const d = e.target.closest('.dot'); if (d) { active = +d.dataset.i; WS[active].urgent = false; renderWs(); } });
+wsEl.addEventListener('wheel', e => { e.preventDefault(); active = (active + (e.deltaY>0?1:-1) + WS.length) % WS.length; renderWs(); }, { passive:false });
+renderWs();
+
+/* ---------- calendar ---------- */
+(function(){ const g = document.getElementById('calg');
+  'Mo Tu We Th Fr Sa Su'.split(' ').forEach(d => g.insertAdjacentHTML('beforeend', `<span class="dn">${d}</span>`));
+  const first = (new Date(2026,11,1).getDay()+6)%7;
+  for (let i=0;i<first;i++) g.insertAdjacentHTML('beforeend', `<span class="o">${30-first+i+1}</span>`);
+  for (let d=1; d<=31; d++) g.insertAdjacentHTML('beforeend', `<span class="${d===5?'today ':''}${[5,12,24,31].includes(d)?'ev':''}">${d}</span>`);
+})();
+
+/* ---------- popups ---------- */
+const POPS = ['cc','cal','toast'];
+function toggle(id, force){
+  POPS.forEach(p => { const el = document.getElementById(p); el.classList.toggle('open', p===id ? (force ?? !el.classList.contains('open')) : false); });
+  document.querySelectorAll('[data-open]').forEach(b => b.classList.toggle('on', document.getElementById(b.dataset.open).classList.contains('open')));
+  document.getElementById('statusBtn').classList.toggle('on', document.getElementById('cc').classList.contains('open'));
+  requestAnimationFrame(seg);
+}
+document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => toggle(b.dataset.open));
+stage.addEventListener('click', e => {
+  const p = e.target.closest('[data-pop]'); if (p) return toggle(p.dataset.pop);
+  if (!e.target.closest('.pop, .wspop, .bar')) toggle(null);
+});
+
+/* ---------- collapsible sections ---------- */
+document.querySelectorAll('.sect[data-sum]').forEach(s => {
+  s.querySelector('.sum').textContent = s.dataset.sum;
+  s.querySelector('.hd').addEventListener('click', e => { if (!e.target.closest('.tog')) s.classList.toggle('closed'); });
+});
+
+/* ---------- sliding highlight ---------- */
+document.querySelectorAll('.list').forEach(list => {
+  const hl = list.querySelector(':scope > .hl'); if (!hl) return;
+  list.addEventListener('mouseover', e => { const r = e.target.closest('.row'); if (!r || r.parentElement!==list) return;
+    hl.style.height = r.offsetHeight+'px'; hl.style.transform = `translateY(${r.offsetTop}px)`; hl.style.opacity = 1; });
+  list.addEventListener('mouseleave', () => hl.style.opacity = 0);
+});
+
+/* ---------- controls ---------- */
+stage.querySelectorAll('.tog').forEach(t => t.addEventListener('click', e => { e.stopPropagation(); t.classList.toggle('on'); }));
+stage.querySelectorAll('.q').forEach(q => q.onclick = () => q.classList.toggle('on'));
+stage.querySelectorAll('.mute').forEach(m => m.onclick = () => { m.classList.toggle('off'); m.querySelector('.ms').textContent = m.classList.contains('off') ? 'mic_off' : 'mic'; });
+function drag(el, onv){ el.onpointerdown = e => { el.setPointerCapture(e.pointerId); const f = ev => { const r = el.getBoundingClientRect(); onv(Math.max(0, Math.min(1, (ev.clientX-r.left)/r.width))); }; f(e); el.onpointermove = f; }; el.onpointerup = () => el.onpointermove = null; }
+stage.querySelectorAll('.slider').forEach(s => drag(s, v => { s.querySelector('i').style.width = v*100+'%'; s.querySelector('b').style.left = v*100+'%'; const m = s.parentElement.querySelector('.m'); if (m) m.textContent = Math.round(v*100); }));
+stage.querySelectorAll('.hs').forEach(s => drag(s, v => { s.querySelector('i').style.width = v*100+'%'; s.querySelector('.v').textContent = Math.round(v*100)+'%'; }));
+function seg(){ const g = document.getElementById('seg'), on = g.querySelector('span.on'), k = g.querySelector('.knob'); k.style.left = on.offsetLeft+'px'; k.style.width = on.offsetWidth+'px'; }
+document.querySelectorAll('#seg span').forEach(s => s.onclick = () => { document.querySelectorAll('#seg span').forEach(x=>x.classList.remove('on')); s.classList.add('on'); seg(); });
+
+/* ---------- mouse documentation line ---------- */
+const md = document.getElementById('md');
+stage.querySelectorAll('[data-doc]').forEach(el => {
+  el.addEventListener('mouseenter', () => { md.innerHTML = el.dataset.doc.split('|').map(x => { const [k,v] = x.split(': '); return `<span><b>${k}:</b> ${v}</span>`; }).join(''); md.classList.add('show'); });
+  el.addEventListener('mouseleave', () => md.classList.remove('show'));
+});
+
+/* ---------- options ---------- */
+document.querySelectorAll('[data-tw]').forEach(b => b.onclick = () => {
+  const k = b.dataset.tw;
+  if (k==='title') { const t = document.getElementById('title'); const on = t.style.display==='none'; t.style.display = on ? 'flex' : 'none'; b.classList.toggle('on', on); return; }
+  stage.classList.toggle(k); b.classList.toggle('on', stage.classList.contains(k));
+});
+const FONTS = {
+  split: ['Inter, sans-serif', "'JetBrains Mono', monospace", "'JetBrains Mono', monospace"],
+  mono:  ["'JetBrains Mono', monospace", "'JetBrains Mono', monospace", "'JetBrains Mono', monospace"],
+  inter: ['Inter, sans-serif', 'Inter, sans-serif', 'Inter, sans-serif'],
+  plex:  ["'IBM Plex Sans', sans-serif", "'IBM Plex Mono', monospace", "'IBM Plex Mono', monospace"],
+};
+document.getElementById('fonts').onchange = e => { const [u,m,c] = FONTS[e.target.value]; stage.style.setProperty('--f-ui',u); stage.style.setProperty('--f-mono',m); stage.style.setProperty('--f-clock',c); };
+document.fonts && document.fonts.ready.then(seg);
+toggle('cc', true);
+</script>
+</body>
+</html>
