@@ -1,0 +1,133 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.theme
+
+// Collapsible titled frame (Genera-style header: mono, uppercase, dim).
+// The summary shows in the header while collapsed. `headerExtra` holds
+// controls placed before the chevron (e.g. a Toggle).
+Item {
+    id: root
+
+    property string title
+    property string summary
+    property bool collapsed: false
+    property bool nested: false
+    // use instead of `visible` so Loaders/layouts collapse the space too
+    property bool shown: true
+    default property alias content: body.data
+    property alias headerExtra: extra.data
+
+    signal toggleRequested
+
+    visible: shown
+    implicitHeight: shown ? header.height + clipper.height : 0
+    Layout.fillWidth: true
+
+    Rectangle {
+        anchors.fill: parent
+        radius: root.nested ? Theme.radiusSm + 2 : Theme.radiusMd
+        color: "transparent"
+        border.width: root.nested ? 0 : 1
+        border.color: Theme.frame
+    }
+
+    Item {
+        id: header
+        width: parent.width
+        height: root.nested ? 30 : 36
+
+        Rectangle {
+            anchors.fill: parent
+            radius: root.nested ? Theme.radiusSm + 2 : Theme.radiusMd
+            color: headerMouse.containsMouse ? Theme.hover : "transparent"
+            Behavior on color {
+                ColorAnimation {
+                    duration: Theme.durFast
+                }
+            }
+        }
+
+        MouseArea {
+            id: headerMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.toggleRequested()
+        }
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: root.nested ? 8 : 12
+            anchors.rightMargin: root.nested ? 4 : 8
+            spacing: 8
+
+            Text {
+                text: root.title.toUpperCase()
+                color: root.nested ? Theme.textMuted : Theme.textDim
+                font.family: Theme.fontMono
+                font.pixelSize: root.nested ? 10 : 11
+                font.weight: Font.Bold
+                font.letterSpacing: 0.9
+            }
+            Text {
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignRight
+                text: root.summary
+                color: Theme.textMuted
+                font.family: Theme.fontUi
+                font.pixelSize: Theme.fontSizeSmall
+                elide: Text.ElideRight
+                opacity: root.collapsed ? 1 : 0
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Theme.durNormal
+                    }
+                }
+            }
+            Row {
+                id: extra
+                spacing: 8
+            }
+            MaterialIcon {
+                icon: "expand_more"
+                size: root.nested ? 16 : 18
+                color: Theme.textFaint
+                rotation: root.collapsed ? -90 : 0
+                Behavior on rotation {
+                    NumberAnimation {
+                        duration: Theme.durSlow
+                        easing.type: Theme.springEasing
+                        easing.overshoot: Theme.springOvershoot
+                    }
+                }
+            }
+        }
+    }
+
+    Item {
+        id: clipper
+        anchors.top: header.bottom
+        width: parent.width
+        height: root.collapsed ? 0 : body.implicitHeight + (root.nested ? 4 : 8)
+        clip: true
+        opacity: root.collapsed ? 0 : 1
+        Behavior on height {
+            NumberAnimation {
+                duration: Theme.durSlow
+                easing.type: Theme.easing
+            }
+        }
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Theme.durNormal
+            }
+        }
+
+        ColumnLayout {
+            id: body
+            x: root.nested ? 0 : 6
+            width: parent.width - x * 2
+            spacing: 0
+        }
+    }
+}
