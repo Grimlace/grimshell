@@ -3,7 +3,8 @@
 //!
 //! Lookup for a name: `<config>/themes/<name>.json`, then the built-in set.
 //! The resolved dark + light themes are attached to the config output as
-//! `themes = { dark = {...}, light = {...} }`.
+//! `themes = { dark = {...}, light = {...} }`. With `theme.source = "matugen"`
+//! they are generated instead (see matugen.rs).
 
 use crate::Paths;
 use serde_json::{Value, json};
@@ -54,9 +55,20 @@ fn load(paths: &Paths, name: &str) -> Result<Value, String> {
 
 /// Attach `themes` to the output. Problems are returned as warnings; a
 /// missing/broken theme falls back to the built-in default for that mode.
-pub fn attach(paths: &Paths, output: &mut Value) -> Vec<String> {
+pub fn attach(paths: &Paths, output: &mut Value, state: &Value) -> Vec<String> {
     let mut warnings = Vec::new();
     let theme = &output["config"]["theme"];
+    // theme.source = "matugen": generated from the wallpaper/an image/a colour;
+    // on failure, warn and use the palettes below
+    if theme["source"].as_str() == Some("matugen") {
+        match crate::matugen::generate(paths, &theme["matugen"], state) {
+            Ok((dark, light)) => {
+                output["themes"] = json!({ "dark": dark, "light": light });
+                return warnings;
+            }
+            Err(e) => warnings.push(format!("{e} (using theme.palette instead)")),
+        }
+    }
     let dark_name = theme["palette"]
         .as_str()
         .unwrap_or(DEFAULT_DARK)

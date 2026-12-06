@@ -2,6 +2,7 @@
 -- lists (sequences) are replaced wholesale, tables are merged key by key.
 return {
   theme = {
+    source = "palette",                 -- "palette" (theme files below) | "matugen" (Material You)
     palette = "catppuccin-mocha",       -- dark theme: themes/<name>.json or built-in (`grimshell themes`)
     light_palette = "catppuccin-latte", -- used when mode is "light" (or "auto" + light system)
     mode = "dark",                      -- "dark" | "light" | "auto" (follow system colour scheme)
@@ -17,6 +18,18 @@ return {
     -- animation durations in ms; speed multiplies all of them (0 = no animations,
     -- 2 = twice as slow). spring = slight overshoot on things that move.
     motion = { speed = 1.0, fast = 90, normal = 160, slow = 260, spring = true },
+    -- used with source = "matugen" (needs matugen installed; your own matugen
+    -- config and templates are not touched). Light/dark both come from it.
+    matugen = {
+      image = nil,            -- image path; nil = the current wallpaper
+      color = nil,            -- or a seed colour, e.g. "#7aa2f7" (wins over image)
+      scheme = "tonal-spot",  -- content | expressive | fidelity | fruit-salad | monochrome |
+                              -- neutral | rainbow | tonal-spot | vibrant
+      contrast = 0,           -- -1 (soft) … 0 (standard) … 1 (high)
+      pick = "saturation",    -- which image colour seeds it: darkness | lightness | saturation |
+                              -- less-saturation | value, or 0-4 (0 = most dominant)
+      semantic = { warning = "#f9a825", success = "#43a047", info = "#29b6f6" }, -- blended into the scheme
+    },
   },
 
   bar = {

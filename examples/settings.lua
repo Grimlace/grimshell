@@ -4,6 +4,8 @@
 -- Put logic, custom widgets and hooks in init.lua instead.
 return {
   theme = {
+    source = "palette", -- or "matugen": Material You from the wallpaper / an image / a colour
+    -- matugen = { scheme = "tonal-spot", contrast = 0 }, -- monochrome, vibrant, expressive, … (see `grimshell dump`)
     palette = "catppuccin-mocha",
     mode = "dark", -- "dark" | "light" | "auto"
     icons = "mono",

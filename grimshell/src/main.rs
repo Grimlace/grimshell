@@ -16,6 +16,7 @@
 //!   {"type":"log","level":"info|warn|error","message":"..."}
 
 mod json;
+mod matugen;
 mod runtime;
 mod search;
 mod state;
@@ -37,6 +38,7 @@ pub struct Paths {
     pub config: PathBuf,
     pub data: PathBuf,
     pub state: PathBuf,
+    pub cache: PathBuf,
 }
 
 impl Paths {
@@ -59,10 +61,14 @@ impl Paths {
         let state = std::env::var_os("GRIMSHELL_STATE_DIR")
             .map(PathBuf::from)
             .unwrap_or_else(|| xdg("XDG_STATE_HOME", ".local/state").join("grimshell"));
+        let cache = std::env::var_os("GRIMSHELL_CACHE_DIR")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| xdg("XDG_CACHE_HOME", ".cache").join("grimshell"));
         Self {
             config,
             data,
             state,
+            cache,
         }
     }
     pub fn settings(&self) -> PathBuf {
@@ -107,10 +113,11 @@ fn reload(paths: &Paths, current: &mut Option<Runtime>) {
         }
     };
     if let Some((mut rt, fallback)) = loaded {
-        for w in themes::attach(paths, &mut rt.output) {
+        let st = state::load(paths);
+        for w in themes::attach(paths, &mut rt.output, &st) {
             emit(json!({ "type": "error", "stage": "theme", "message": w }));
         }
-        rt.output["state"] = state::load(paths);
+        rt.output["state"] = st;
         emit(json!({ "type": "config", "fallback": fallback, "data": rt.output }));
         rt.render_all();
         *current = Some(rt);
@@ -211,6 +218,19 @@ fn handle_command(line: &str, paths: &Paths, runtime: &mut Option<Runtime>) {
             Some(key) => match state::set(paths, key, msg["value"].clone()) {
                 Ok(s) => {
                     emit(json!({ "type": "state", "data": s }));
+                    // a new wallpaper re-themes when matugen follows it
+                    if key == "wallpaper" {
+                        if let Some(rt) = runtime.as_mut() {
+                            let theme = &rt.output["config"]["theme"];
+                            if theme["source"] == "matugen" && theme["matugen"]["image"].is_null() && theme["matugen"]["color"].is_null() {
+                                for w in themes::attach(paths, &mut rt.output, &s) {
+                                    emit(json!({ "type": "error", "stage": "theme", "message": w }));
+                                }
+                                rt.output["state"] = s.clone();
+                                emit(json!({ "type": "config", "fallback": false, "data": rt.output }));
+                            }
+                        }
+                    }
                     if let Some(rt) = runtime.as_ref() {
                         rt.dispatch("state", &json!({ "key": key, "value": msg["value"] }));
                     }
@@ -257,10 +277,11 @@ fn init(paths: &Paths) -> Result<()> {
 fn dump(paths: &Paths) -> Result<()> {
     match Runtime::load(paths, true) {
         Ok(mut rt) => {
-            for w in themes::attach(paths, &mut rt.output) {
+            let st = state::load(paths);
+            for w in themes::attach(paths, &mut rt.output, &st) {
                 eprintln!("theme warning: {w}");
             }
-            rt.output["state"] = state::load(paths);
+            rt.output["state"] = st;
             println!("{}", serde_json::to_string_pretty(&rt.output)?);
             Ok(())
         }
