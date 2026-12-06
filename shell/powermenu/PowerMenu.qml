@@ -25,14 +25,7 @@ PanelWindow {
     readonly property real gap: Config.bar.margin + 8
     readonly property real barSpace: Config.bar.height + Config.bar.margin
 
-    readonly property var known: ({
-            lock: { label: "Lock", icon: "lock" },
-            suspend: { label: "Suspend", icon: "bedtime" },
-            hibernate: { label: "Hibernate", icon: "downloading" },
-            logout: { label: "Log out", icon: "logout" },
-            reboot: { label: "Restart", icon: "restart_alt" },
-            poweroff: { label: "Shut down", icon: "power_settings_new" }
-        })
+    readonly property var known: Power.known
     readonly property var actions: (cfg.actions ?? ["lock", "suspend", "logout", "reboot", "poweroff"]).filter(a => known[a] !== undefined)
     property int current: 0
     property string armed: "" // waiting for the confirming second press
@@ -53,13 +46,8 @@ PanelWindow {
             current = actions.indexOf(a);
             return;
         }
-        const cmd = (cfg.commands ?? {})[a];
         Shell.close();
-        if (!cmd || cmd.length === 0)
-            return console.warn(`[powermenu] no command for "${a}"`);
-        if (Quickshell.env("GRIMSHELL_DRYRUN"))
-            return console.info(`[powermenu] dry run: ${a}: ${cmd.join(" ")}`);
-        Quickshell.execDetached(cmd);
+        Power.exec(a);
     }
 
     visible: wanted || card.opacity > 0.01

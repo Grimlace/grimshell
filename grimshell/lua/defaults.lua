@@ -168,7 +168,7 @@ return {
     -- actions that need a second press (key or click) to run, e.g. { "poweroff", "reboot" }
     confirm = {},
     commands = {
-      lock = { "loginctl", "lock-session" },
+      lock = nil, -- nil = grimshell's lock screen
       suspend = { "systemctl", "suspend" },
       hibernate = { "systemctl", "hibernate" },
       logout = { "niri", "msg", "action", "quit", "--skip-confirmation" },
@@ -181,5 +181,11 @@ return {
   lock = {
     time_format = "%H:%M",
     date_format = "%A, %d %B",
+    pam = "login",        -- PAM service checked for the password
+    pam_dir = nil,        -- nil = /etc/pam.d
+    blur = 0.7,           -- wallpaper blur, 0..1
+    dim = 0.25,           -- wallpaper darkening, 0..1
+    actions = { "logout", "reboot", "poweroff" }, -- buttons (press twice); powermenu.commands
+    avatar = "~/.face",   -- shown above the password box when it exists
   },
 }

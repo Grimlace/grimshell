@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import qs.bar
 import qs.controlcenter
 import qs.dashboard
+import qs.lock
 import qs.notifications
 import qs.osd
 import qs.powermenu
@@ -25,6 +26,8 @@ ShellRoot {
             console.info(`[timing] config ready after ${Date.now() - root.t0} ms`);
         }
     }
+
+    LockScreen {}
 
     Variants {
         model: Quickshell.screens

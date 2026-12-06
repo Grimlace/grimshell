@@ -14,7 +14,7 @@ BarButton {
     active: Shell.isOpen("powermenu", root.bar?.screen)
     onClicked: button => {
         if (button === "right")
-            return Shell.toggle("lock", root.bar?.screen);
+            return Lock.lock();
         const p = root.mapToItem(null, 0, 0);
         Shell.toggle("powermenu", root.bar?.screen, { x: p.x, w: root.width, bottom: Config.bar.position === "bottom" });
     }

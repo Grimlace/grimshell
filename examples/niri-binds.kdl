@@ -7,7 +7,9 @@
 //   audio      up | down | mute | set <0-100> | get
 //   mic        up | down | mute | set <0-100> | get
 //   brightness up | down | set <0-100> | get
-//   media      playPause | next | previous | stop | cycle | get
+//   media      playPause | next //   lock       lock | isLocked
+//   notifications toggle | clear | dnd <on|off|toggle> | count
+| previous | stop | cycle | get
 //   shell      toggle | open | close <controlcenter|dashboard|spotlight|powermenu|…>
 //   theme      toggle | set <dark|light|auto> | get
 //   wallpaper  set <path> | next | prev | random | get | change (folder dialog)
@@ -27,6 +29,11 @@ XF86AudioPrev  allow-when-locked=true { spawn "grimshell" "ipc" "media" "previou
 
 Mod+A     { spawn "grimshell" "ipc" "shell" "toggle" "controlcenter"; }
 Mod+Space { spawn "grimshell" "ipc" "shell" "toggle" "spotlight"; }
+Mod+Escape { spawn "grimshell" "ipc" "shell" "toggle" "powermenu"; }
+Super+Alt+L { spawn "grimshell" "ipc" "lock" "lock"; }
+
+// Lock when idle / before sleep (swayidle):
+//   spawn-at-startup "swayidle" "-w" "timeout" "600" "grimshell ipc lock lock" "before-sleep" "grimshell ipc lock lock"
 
 // Outside `binds { }`: grimshell's wallpaper in the overview backdrop too
 // (wallpaper.backdrop = true draws a copy for it).

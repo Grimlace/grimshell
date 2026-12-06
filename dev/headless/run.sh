@@ -30,6 +30,12 @@ export GRIMSHELL_STATE_DIR=${GRIMSHELL_STATE_DIR:-$WORK/state}
 export GRIMSHELL_DATA_DIR=${GRIMSHELL_DATA_DIR:-$WORK/data} GRIMSHELL_CACHE_DIR=${GRIMSHELL_CACHE_DIR:-$WORK/cache}
 # never really suspend / reboot / log out from a test: the power menu only logs
 export GRIMSHELL_DRYRUN=1
+# lock screen: a fake PAM service where the password is "test" (never the real one)
+mkdir -p "$WORK/pam"
+printf '#!%s\nIFS= read -r -d "" pw || true\n[ "$pw" = test ]\n' "$(command -v bash)" >"$WORK/pam/check.sh"
+chmod +x "$WORK/pam/check.sh"
+printf 'auth required %s/pam_exec.so expose_authtok quiet %s/pam/check.sh\naccount required %s/pam_permit.so\n' "$GRIMSHELL_PAM_MODULES" "$WORK" "$GRIMSHELL_PAM_MODULES" >"$WORK/pam/grimshell-test"
+export GRIMSHELL_PAM_DIR=$WORK/pam GRIMSHELL_PAM_SERVICE=grimshell-test
 # software rendering only
 export WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman
 export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe

@@ -82,6 +82,8 @@
             LIBGIT2_NO_VENDOR = "1";
             FONTCONFIG_FILE = "${fontsConf}";
             QS_ICON_THEME = "Papirus-Dark";
+            # dev/headless: PAM modules for the fake lock-screen PAM service
+            GRIMSHELL_PAM_MODULES = "${pkgs.pam}/lib/security";
 
             shellHook = ''
               export XDG_DATA_DIRS="${pkgs.papirus-icon-theme}/share:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
