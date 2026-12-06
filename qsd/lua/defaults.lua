@@ -1,0 +1,105 @@
+-- Built-in defaults. User settings.lua is deep-merged on top of this;
+-- lists (sequences) are replaced wholesale, tables are merged key by key.
+return {
+  theme = {
+    palette = "catppuccin-mocha",       -- dark theme: themes/<name>.json or built-in (`qsd themes`)
+    light_palette = "catppuccin-latte", -- used when mode is "light" (or "auto" + light system)
+    mode = "dark",                      -- "dark" | "light" | "auto" (follow system colour scheme)
+    sync_system = true,                 -- also set the GNOME/GTK colour scheme when toggling
+    colors = {},   -- override roles or tokens: { primary = "blue", hover = "#ffffff10" }
+    -- font = "JetBrains Mono",         -- one font for everything, or per role:
+    fonts = { ui = "Inter", mono = "JetBrains Mono", clock = "JetBrains Mono" },
+    font_size = 13,
+    icon_font = "Material Symbols Rounded",
+    icon_size = 16,
+    icons = "mono",                     -- "mono" (tinted to the palette) | "color"
+    radius = { sm = 7, md = 12, lg = 16 },
+    motion = { speed = 1.0, spring = true }, -- speed: 2 = twice as slow
+  },
+
+  bar = {
+    style = "full",   -- "full" | (future) "islands": the bar itself
+    items_style = "plain", -- "plain" | "islands": a capsule behind each item
+    position = "top",
+    height = 34,
+    margin = 0,       -- gap between bar and screen edges
+    radius = 0,
+    padding = 10,     -- inner horizontal padding
+    spacing = 4,      -- gap between items (items have their own padding)
+    border = true,    -- hairline on the inner edge
+    -- Items: "id" or { "id", at = <0-100 %>, ...item options }.
+    -- `at` anchors the item's centre at that % of the bar width; the layout
+    -- keeps order and pushes items apart so they never overlap.
+    -- also available: "window_title", "audio", "network", "bluetooth", "battery"
+    left = { "workspaces" },
+    center = { "clock" },
+    right = { "tray", "status", "notifications", "power" },
+  },
+
+  workspaces = {
+    show_empty = true,    -- show workspaces with no windows
+    hover_preview = true, -- hovering a dot lists its windows
+    dot_size = 8,
+    active_width = 24,
+  },
+
+  window_title = {
+    max_width = 360,
+    show_icon = true,
+  },
+
+  tray = {
+    icon_size = 16,
+  },
+
+  clock = {
+    format = "%d/%m/%Y  %H:%M", -- 24 h; e.g. "%Y-%m-%d", "%m/%d/%Y  %I:%M %p", "%a %d %b  %H:%M"
+    font = "clock",       -- font role or family name
+    tooltip_format = "%A, %d %B %Y",
+    locale = nil, -- nil = system locale
+  },
+
+  spotlight = {
+    roots = { "~" },
+    open = { apps = "default", files = "default", content = "default" },
+    max_results = 50,
+  },
+
+  control_center = {
+    width = 820,  -- px, clamped to the screen
+    height = nil, -- px cap; nil = fit content (up to the screen)
+    -- sections per column (any order/subset): sound, wifi, bluetooth, displays, quick
+    left = { "sound" },
+    right = { "wifi", "bluetooth", "displays", "quick" },
+    sound = { "now_playing", "apps", "output", "input" }, -- sound sub-sections
+    quick = { "dnd", "awake", "airplane", "mic", "dark" }, -- quick setting tiles
+    collapsed = { "displays", "sound.output", "sound.input" }, -- initially collapsed
+    max_networks = 6,
+    max_devices = 8,
+  },
+
+  audio = {
+    max_volume = 1.0, -- allow > 1.0 to boost
+    step = 0.05,      -- scroll step
+  },
+
+  brightness = {
+    device = nil,     -- brightnessctl device (nil = first backlight)
+    step = 0.05,
+    min = 0.01,
+  },
+
+  calendar = {
+    week_start = "monday",
+  },
+
+  powermenu = {
+    actions = { "lock", "suspend", "logout", "reboot", "poweroff" },
+    keys = { lock = "l", suspend = "s", logout = "e", reboot = "r", poweroff = "p" },
+  },
+
+  lock = {
+    time_format = "%H:%M",
+    date_format = "%A, %d %B",
+  },
+}

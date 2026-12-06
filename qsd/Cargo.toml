@@ -1,0 +1,11 @@
+[package]
+name = "qsd"
+version = "0.1.0"
+edition = "2024"
+description = "qs-desktop helper daemon: Lua config/scripting runtime (and later search)"
+
+[dependencies]
+anyhow = "1"
+mlua = { version = "0.12", features = ["lua54", "vendored"] }
+notify = "9"
+serde_json = "1"

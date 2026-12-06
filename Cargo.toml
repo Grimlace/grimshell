@@ -1,0 +1,6 @@
+[workspace]
+resolver = "3"
+members = ["qsd"]
+
+[profile.release]
+lto = "thin"
