@@ -8,7 +8,8 @@
 # Scenario helpers: shot <name>, ipc <args…>, cursor <x> <y>, click [left|right|middle],
 #                   scroll <notches>, key <combo…> (Escape, shift+Tab, ctrl+a …), text <string>,
 #                   spawn <cmd…>, niri_action <action…>, wait_s <s>,
-#                   stream <app name> (silent audio stream; audio runs on a private PipeWire with fake devices)
+#                   stream <app name> (silent audio stream; audio runs on a private PipeWire with fake devices),
+#                   player <name> (fake MPRIS player)
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 SCENARIO=$(realpath "$1")
@@ -28,6 +29,8 @@ export GRIMSHELL_BIN=$ROOT/target/debug/grimshell GRIMSHELL_CONFIG_DIR=${GRIMSHE
 export GRIMSHELL_STATE_DIR=${GRIMSHELL_STATE_DIR:-$WORK/state}
 # calendar events and image cache stay in the temp dir too (override to test a warm cache)
 export GRIMSHELL_DATA_DIR=${GRIMSHELL_DATA_DIR:-$WORK/data} GRIMSHELL_CACHE_DIR=${GRIMSHELL_CACHE_DIR:-$WORK/cache}
+# cliphist (clipboard history) and anything else using XDG_CACHE_HOME: private too
+export XDG_CACHE_HOME=$WORK/xdg-cache
 # never really suspend / reboot / log out from a test: the power menu only logs
 export GRIMSHELL_DRYRUN=1
 # lock screen: a fake PAM service where the password is "test" (never the real one)
@@ -96,8 +99,9 @@ dbus-run-session --config-file="$WORK/dbus.conf" -- bash -c '
   niri_action() { NIRI_SOCKET=$NIRI_SOCK niri msg action "$@"; }
   wait_s() { sleep "$1"; }
   # silent playback stream that shows up as an app (per-app volume)
+  player() { python3 "$GRIMSHELL_ROOT/dev/headless/fake-mpris.py" "$1" >/dev/null 2>&1 & }
   stream() { pw-cat -p -a --rate 48000 --channels 2 --format s16 -P "{ application.name = \"$1\" media.name = \"$1\" }" /dev/zero >/dev/null 2>&1 & }
-  export -f shot ipc cursor click scroll key text spawn niri_action wait_s stream
+  export -f shot ipc cursor click scroll key text spawn niri_action wait_s stream player
   export OUT NIRI_WL NIRI_SOCK
 
   sleep 4 # let qs start

@@ -13,6 +13,9 @@
 //   wallpaper  set <path> | next | prev | random | get | change (folder dialog)
 //   lock       lock | isLocked
 //   notifications toggle | clear | dnd <on|off|toggle> | count
+//   clipboard  toggle | clear
+//   weather    refresh | get
+//   wallpaper  setOn <output> <path> | getOn <output>   (one monitor)
 //   settings   open [page] | toggle | close   (pages: theme style fonts bar widgets wallpaper …)
 
 XF86AudioRaiseVolume allow-when-locked=true { spawn "grimshell" "ipc" "audio" "up"; }
@@ -33,6 +36,7 @@ Mod+Space { spawn "grimshell" "ipc" "shell" "toggle" "spotlight"; }
 Mod+Escape { spawn "grimshell" "ipc" "shell" "toggle" "powermenu"; }
 Super+Alt+L { spawn "grimshell" "ipc" "lock" "lock"; }
 Mod+Comma { spawn "grimshell" "ipc" "settings" "toggle"; }
+Mod+V     { spawn "grimshell" "ipc" "clipboard" "toggle"; }
 
 // Lock when idle / before sleep (swayidle):
 //   spawn-at-startup "swayidle" "-w" "timeout" "600" "grimshell ipc lock lock" "before-sleep" "grimshell ipc lock lock"

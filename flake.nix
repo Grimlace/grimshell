@@ -87,7 +87,7 @@
                 --set-default GRIMSHELL_SHELL $out/share/grimshell/shell \
                 --set-default FONTCONFIG_FILE ${fontsConf} \
                 --prefix PATH : ${lib.makeBinPath [ qs ]} \
-                --suffix PATH : ${lib.makeBinPath (with pkgs; [ zenity libnotify brightnessctl ])}
+                --suffix PATH : ${lib.makeBinPath (with pkgs; [ zenity libnotify brightnessctl cliphist wl-clipboard ])}
             '';
             meta = {
               description = "Personal Quickshell desktop shell for niri";
@@ -150,6 +150,8 @@
               bluez # bluetoothctl
               brightnessctl
               libnotify # notify-send to test the notification server
+              cliphist # clipboard history
+              wl-clipboard
               playerctl # MPRIS testing
               jq
               fd
@@ -161,6 +163,7 @@
               # headless preview harness (dev/headless): sway + grim, software rendering
               sway
               grim
+              (python3.withPackages (p: [ p.dbus-next ])) # dev/headless/fake-mpris.py
             ];
 
             # Let qmlls resolve `import Quickshell` etc.

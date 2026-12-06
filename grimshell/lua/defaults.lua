@@ -54,10 +54,14 @@ return {
     padding = 10,     -- inner horizontal padding
     spacing = 4,      -- gap between items (items have their own padding)
     border = true,    -- hairline on the inner edge
+    scroll = "workspaces", -- wheel on empty bar space: "workspaces" (that monitor's) | "volume" | "none"
+    font_size = nil,  -- text size in the bar; nil = theme.font_size
+    icon_size = nil,  -- icon size in the bar; nil = theme.icon_size
     -- Items: "id" or { "id", at = <0-100 %>, ...item options }.
     -- `at` anchors the item's centre at that % of the bar width; the layout
     -- keeps order and pushes items apart so they never overlap.
-    -- also available: "window_title", "audio", "network", "bluetooth", "battery"
+    -- also available: "window_title", "audio", "network", "bluetooth", "battery",
+    -- "launcher", "weather", "clipboard"
     left = { "workspaces" },
     center = { "clock" },
     right = { "tray", "status", "notifications", "power" },
@@ -76,7 +80,24 @@ return {
   },
 
   tray = {
-    icon_size = 16,
+    icon_size = nil, -- nil = bar.icon_size
+  },
+
+  weather = {                     -- the "weather" bar item and the calendar tab
+    enabled = true,
+    -- where: a place name ("Santo Domingo", "Madrid, Spain"), looked up with
+    -- Open-Meteo in your language; or { lat = 18.47, lon = -69.89, name = "Home" };
+    -- nil = guessed from your IP address (ipapi.co), city level
+    location = nil,
+    units = "metric",             -- "metric" (°C, km/h) | "imperial" (°F, mph)
+    interval = 30,                -- minutes between updates
+  },
+
+  clipboard = {                   -- history with cliphist (the "clipboard" bar item, IPC clipboard toggle)
+    enabled = true,
+    watch = true,                 -- run `wl-paste --watch cliphist store`; false if niri already does
+    max_items = 200,              -- shown in the list (cliphist keeps its own max)
+    width = 440,
   },
 
   clock = {
@@ -94,12 +115,15 @@ return {
     backdrop = true,               -- also draw it for niri's overview backdrop (needs the
                                    -- layer-rule in examples/niri-binds.kdl)
     folder_picker = { "zenity", "--file-selection", "--directory", "--title=Wallpaper folder" },
+    outputs = {},                  -- per monitor: { ["DP-1"] = "~/Pictures/a.jpg" }; picking one
+                                   -- in the dashboard for "this monitor" wins over these
   },
 
   dashboard = {                    -- opens from the clock
     tabs = { "calendar", "clock", "media", "wallpapers" },
     width = 780,
     height = 500,
+    calendar_media = true,         -- now playing + its volume on the calendar tab
     clock = {
       zones = { "UTC", "America/New_York", "Europe/Madrid", "Asia/Tokyo" }, -- IANA names
       timers = { 1, 5, 25 },       -- timer presets, minutes

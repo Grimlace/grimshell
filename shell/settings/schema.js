@@ -5,7 +5,7 @@
 //   number {min,max,step,unit,nullable,nullLabel} · text {placeholder,mono} ·
 //   strftime · font · color · path {folder} · order {options} (pick + order) ·
 //   set {options} (pick, fixed order) · strings {placeholder, numbers} ·
-//   keys {options} (one key per action) · baritems
+//   keys {options} (one key per action) · outputs (a path per monitor) · baritems
 // Options: ["a", "b"] or [{ key, label }]. Paths are dotted config paths.
 
 const fonts = [
@@ -135,7 +135,19 @@ var pages = [
                     { path: "bar.radius", label: "Corner radius", type: "slider", min: 0, max: 30, step: 1, unit: "px" },
                     { path: "bar.padding", label: "Inner padding", type: "slider", min: 0, max: 40, step: 1, unit: "px" },
                     { path: "bar.spacing", label: "Space between items", type: "slider", min: 0, max: 24, step: 1, unit: "px" },
-                    { path: "bar.border", label: "Hairline on the inner edge", type: "toggle" }
+                    { path: "bar.border", label: "Hairline on the inner edge", type: "toggle" },
+                    { path: "bar.scroll", label: "Wheel on empty bar space", type: "choice",
+                      options: [{ key: "workspaces", label: "Workspaces" }, { key: "volume", label: "Volume" }, { key: "none", label: "Nothing" }],
+                      help: "Workspaces switches on the monitor the bar is on" }
+                ]
+            },
+            {
+                title: "Text and icons",
+                fields: [
+                    { path: "bar.font_size", label: "Text size", type: "number", min: 8, max: 24, step: 0.5, unit: "px", nullable: true, nullLabel: "theme",
+                      help: "Empty: the theme's text size" },
+                    { path: "bar.icon_size", label: "Icon size", type: "number", min: 10, max: 32, step: 1, unit: "px", nullable: true, nullLabel: "theme",
+                      help: "Empty: the theme's icon size. Tray icons follow it too" }
                 ]
             }
         ]
@@ -171,7 +183,27 @@ var pages = [
             },
             {
                 title: "Tray",
-                fields: [{ path: "tray.icon_size", label: "Icon size", type: "slider", min: 12, max: 28, step: 1, unit: "px" }]
+                fields: [{ path: "tray.icon_size", label: "Icon size", type: "number", min: 10, max: 32, step: 1, unit: "px", nullable: true, nullLabel: "bar" }]
+            },
+            {
+                title: "Weather",
+                fields: [
+                    { path: "weather.enabled", label: "Weather", type: "toggle", help: "From Open-Meteo (free, no account). Bar item: weather" },
+                    { path: "weather.location", label: "Location", type: "text", placeholder: "from your IP address",
+                      help: "A city, e.g. Santo Domingo or Madrid, Spain" },
+                    { path: "weather.units", label: "Units", type: "choice", options: [{ key: "metric", label: "°C, km/h" }, { key: "imperial", label: "°F, mph" }] },
+                    { path: "weather.interval", label: "Update every", type: "number", min: 5, max: 360, step: 5, unit: "min" }
+                ]
+            },
+            {
+                title: "Clipboard",
+                fields: [
+                    { path: "clipboard.enabled", label: "Clipboard history", type: "toggle", help: "Kept by cliphist. Bar item: clipboard" },
+                    { path: "clipboard.watch", label: "Record what you copy", type: "toggle",
+                      help: "Runs wl-paste --watch cliphist store. Off if niri already starts it" },
+                    { path: "clipboard.max_items", label: "Items shown", type: "number", min: 10, max: 2000, step: 10 },
+                    { path: "clipboard.width", label: "Width", type: "slider", min: 300, max: 800, step: 10, unit: "px" }
+                ]
             }
         ]
     },
@@ -186,7 +218,9 @@ var pages = [
                     { path: "wallpaper.fit", label: "Fit", type: "choice", options: ["fill", "fit", "center", "stretch"] },
                     { path: "wallpaper.transition", label: "Crossfade", type: "slider", min: 0, max: 2000, step: 50, unit: "ms" },
                     { path: "wallpaper.backdrop", label: "Also in niri's overview backdrop", type: "toggle",
-                      help: "Needs the layer-rule from examples/niri-binds.kdl" }
+                      help: "Needs the layer-rule from examples/niri-binds.kdl" },
+                    { path: "wallpaper.outputs", label: "Per monitor", type: "outputs",
+                      help: "Monitor name and image path. Or pick in the dashboard: Wallpapers, then a monitor" }
                 ]
             }
         ]
@@ -200,7 +234,8 @@ var pages = [
                     { path: "dashboard.tabs", label: "Tabs", type: "order",
                       options: [{ key: "calendar", label: "Calendar" }, { key: "clock", label: "Clock" }, { key: "media", label: "Media" }, { key: "wallpapers", label: "Wallpapers" }] },
                     { path: "dashboard.width", label: "Width", type: "slider", min: 500, max: 1400, step: 10, unit: "px" },
-                    { path: "dashboard.height", label: "Height", type: "slider", min: 360, max: 1000, step: 10, unit: "px" }
+                    { path: "dashboard.height", label: "Height", type: "slider", min: 360, max: 1000, step: 10, unit: "px" },
+                    { path: "dashboard.calendar_media", label: "Now playing on the calendar tab", type: "toggle", help: "With the player's own volume" }
                 ]
             },
             {

@@ -24,6 +24,9 @@ ColumnLayout {
             bluetooth: { label: "Bluetooth", icon: "bluetooth" },
             battery: { label: "Battery", icon: "battery_full" },
             notifications: { label: "Notifications", icon: "notifications" },
+            launcher: { label: "Launcher", icon: "apps" },
+            weather: { label: "Weather", icon: "partly_cloudy_day" },
+            clipboard: { label: "Clipboard", icon: "content_paste" },
             power: { label: "Power", icon: "power_settings_new" }
         })
     readonly property var sides: ["left", "center", "right"]
@@ -371,8 +374,24 @@ ColumnLayout {
                 }
             }
 
+            // weather: condition next to the temperature
+            RowLayout {
+                visible: root.selected?.id === "weather"
+                spacing: 10
+                Toggle {
+                    checked: root.selected?.show_text === true
+                    onToggled: v => root.setOption("show_text", v ? true : null)
+                }
+                Text {
+                    text: "Show the condition (\"Rain\") next to the temperature"
+                    color: Theme.textDim
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.fontSize - 0.5
+                }
+            }
+
             Text {
-                visible: !["clock", "status"].includes(root.selected?.id ?? "")
+                visible: !["clock", "status", "weather"].includes(root.selected?.id ?? "")
                 text: "No other options. Widget-wide settings are under Bar widgets."
                 color: Theme.textMuted
                 font.family: Theme.fontUi

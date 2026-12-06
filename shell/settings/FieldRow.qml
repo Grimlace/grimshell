@@ -23,7 +23,7 @@ Item {
     readonly property bool isSet: Settings.isSet(path)
     readonly property bool locked: Settings.isLocked(path)
     readonly property var opts: Schema.options(field, Settings.themes)
-    readonly property bool wide: ["order", "strings", "keys", "baritems", "set", "font"].includes(field.type) || (field.type === "choice" && (opts.length > 4 || opts.some(o => String(o.label).length > 12)))
+    readonly property bool wide: ["order", "strings", "keys", "outputs", "baritems", "set", "font"].includes(field.type) || (field.type === "choice" && (opts.length > 4 || opts.some(o => String(o.label).length > 12)))
 
     function set(v) {
         Settings.set(path, v);
@@ -120,6 +120,7 @@ Item {
             set: setC,
             strings: stringsC,
             keys: keysC,
+            outputs: outputsC,
             baritems: barC
         })
 
@@ -523,6 +524,46 @@ Item {
                         selectOnFocus: true
                         value: cur[modelData.key] ?? ""
                         onCommitted: t => row.set(Object.assign({}, cur, { [modelData.key]: t.trim().slice(0, 1).toLowerCase() }))
+                    }
+                }
+            }
+        }
+    }
+
+    // one path per connected monitor (empty = the shared wallpaper)
+    Component {
+        id: outputsC
+        ColumnLayout {
+            spacing: 6
+            readonly property var cur: row.val && typeof row.val === "object" ? row.val : ({})
+            Repeater {
+                model: Quickshell.screens.map(s => s.name).concat(Object.keys(parent.cur).filter(k => !Quickshell.screens.some(s => s.name === k)))
+                delegate: RowLayout {
+                    required property string modelData
+                    readonly property var cur: parent.cur
+                    Layout.fillWidth: true
+                    spacing: 10
+                    Text {
+                        Layout.preferredWidth: 90
+                        text: modelData
+                        elide: Text.ElideRight
+                        color: Theme.textDim
+                        font.family: Theme.fontMono
+                        font.pixelSize: Theme.fontSizeSmall
+                    }
+                    Input {
+                        Layout.fillWidth: true
+                        mono: true
+                        value: cur[modelData] ?? ""
+                        placeholder: "shared wallpaper"
+                        onCommitted: t => {
+                            const o = Object.assign({}, cur);
+                            if (t.trim() === "")
+                                delete o[modelData];
+                            else
+                                o[modelData] = t.trim();
+                            row.set(o);
+                        }
                     }
                 }
             }
