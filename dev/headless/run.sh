@@ -7,7 +7,8 @@
 #
 # Scenario helpers: shot <name>, ipc <args…>, cursor <x> <y>, click [left|right|middle],
 #                   scroll <notches>, key <combo…> (Escape, shift+Tab, ctrl+a …), text <string>,
-#                   spawn <cmd…>, niri_action <action…>, wait_s <s>
+#                   spawn <cmd…>, niri_action <action…>, wait_s <s>,
+#                   stream <app name> (silent audio stream; audio runs on a private PipeWire with fake devices)
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 SCENARIO=$(realpath "$1")
@@ -51,9 +52,15 @@ DBUS
 
 dbus-run-session --config-file="$WORK/dbus.conf" -- bash -c '
   set -u
+  # private PipeWire with fake devices (dev/headless/audio), private runtime dir
+  XDG_CONFIG_HOME=$GRIMSHELL_ROOT/dev/headless/audio pipewire >"$WORK/pipewire.log" 2>&1 &
+  PW=$!
+  sleep 0.3
+  XDG_STATE_HOME=$WORK/state XDG_CONFIG_HOME=$GRIMSHELL_ROOT/dev/headless/audio wireplumber >"$WORK/wireplumber.log" 2>&1 &
+  WP=$!
   sway -c "$GRIMSHELL_ROOT/dev/headless/sway.conf" >"$WORK/sway.log" 2>&1 &
   SWAY=$!
-  trap "kill $SWAY 2>/dev/null; wait $SWAY 2>/dev/null" EXIT
+  trap "kill $SWAY $WP $PW 2>/dev/null; wait $SWAY 2>/dev/null" EXIT
   for i in $(seq 50); do ls "$XDG_RUNTIME_DIR"/sway-ipc.*.sock >/dev/null 2>&1 && break; sleep 0.1; done
   export SWAYSOCK=$(ls "$XDG_RUNTIME_DIR"/sway-ipc.*.sock | head -1)
   export WAYLAND_DISPLAY=wayland-1
@@ -66,7 +73,7 @@ dbus-run-session --config-file="$WORK/dbus.conf" -- bash -c '
   mkfifo "$WORK/vinput"
   "$GRIMSHELL_ROOT/target/debug/vinput" 1600 900 <"$WORK/vinput" >"$WORK/vinput.log" 2>&1 &
   exec 7>"$WORK/vinput"
-  trap "exec 7>&-; kill $SWAY 2>/dev/null; wait $SWAY 2>/dev/null" EXIT
+  trap "exec 7>&-; kill $SWAY $WP $PW 2>/dev/null; wait $SWAY 2>/dev/null" EXIT
 
   shot()   { sleep 0.4; grim -o HEADLESS-1 "$OUT/$1.png"; echo "shot: $OUT/$1.png"; }
   ipc()    { WAYLAND_DISPLAY=$NIRI_WL qs -p "$GRIMSHELL_ROOT/shell" ipc --any-display call "$@" || true; }
@@ -78,7 +85,9 @@ dbus-run-session --config-file="$WORK/dbus.conf" -- bash -c '
   spawn()  { (cd "$HOME" && WAYLAND_DISPLAY=$NIRI_WL NIRI_SOCKET=$NIRI_SOCK setsid "$@" >/dev/null 2>&1 &) }
   niri_action() { NIRI_SOCKET=$NIRI_SOCK niri msg action "$@"; }
   wait_s() { sleep "$1"; }
-  export -f shot ipc cursor click scroll key text spawn niri_action wait_s
+  # silent playback stream that shows up as an app (per-app volume)
+  stream() { pw-cat -p -a --rate 48000 --channels 2 --format s16 -P "{ application.name = \"$1\" media.name = \"$1\" }" /dev/zero >/dev/null 2>&1 & }
+  export -f shot ipc cursor click scroll key text spawn niri_action wait_s stream
   export OUT NIRI_WL NIRI_SOCK
 
   sleep 4 # let qs start
@@ -86,6 +95,6 @@ dbus-run-session --config-file="$WORK/dbus.conf" -- bash -c '
   bash -c "source \"$SCENARIO\""
 ' 
 status=$?
-cp "$WORK/sway.log" "$WORK/vinput.log" "$OUT/" 2>/dev/null || true
+cp "$WORK/sway.log" "$WORK/vinput.log" "$WORK/pipewire.log" "$WORK/wireplumber.log" "$OUT/" 2>/dev/null || true
 rm -rf "$WORK"
 exit $status
