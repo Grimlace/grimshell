@@ -11,6 +11,19 @@ import qs.services
 import qs.wallpaper
 
 ShellRoot {
+    id: root
+    // dev: how long startup takes (GRIMSHELL_T0 = launch time in ms, set by dev/niri.kdl)
+    readonly property real t0: Number(Quickshell.env("GRIMSHELL_T0") ?? 0)
+    Component.onCompleted: if (t0 > 0)
+        console.info(`[timing] shell built after ${Date.now() - t0} ms`)
+    Connections {
+        target: Config
+        enabled: root.t0 > 0
+        function onReadyChanged() {
+            console.info(`[timing] config ready after ${Date.now() - root.t0} ms`);
+        }
+    }
+
     Variants {
         model: Quickshell.screens
 
@@ -29,17 +42,32 @@ ShellRoot {
                 id: bar
                 modelData: perScreen.modelData
             }
-            ControlCenter {
-                modelData: perScreen.modelData
+            // Panels are built in the background after the bar and wallpaper are
+            // up (activeAsync), so they don't slow startup; opening one before
+            // that finishes just completes it on the spot.
+            LazyLoader {
+                activeAsync: true
+                ControlCenter {
+                    modelData: perScreen.modelData
+                }
             }
-            Dashboard {
-                modelData: perScreen.modelData
+            LazyLoader {
+                activeAsync: true
+                Dashboard {
+                    modelData: perScreen.modelData
+                }
             }
-            OsdWindow {
-                modelData: perScreen.modelData
+            LazyLoader {
+                activeAsync: true
+                SpotlightWindow {
+                    modelData: perScreen.modelData
+                }
             }
-            SpotlightWindow {
-                modelData: perScreen.modelData
+            LazyLoader {
+                activeAsync: true
+                OsdWindow {
+                    modelData: perScreen.modelData
+                }
             }
 
             // "Awake" quick setting: inhibit idle while any bar is mapped

@@ -132,11 +132,16 @@ pub fn generate(paths: &Paths, cfg: &Value, state: &Value) -> Result<(Value, Val
 }
 
 fn version() -> String {
-    Command::new("matugen")
-        .arg("--version")
-        .output()
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
-        .unwrap_or_default()
+    // once per daemon: reloads shouldn't spawn a process each time
+    static V: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    V.get_or_init(|| {
+        Command::new("matugen")
+            .arg("--version")
+            .output()
+            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+            .unwrap_or_default()
+    })
+    .clone()
 }
 
 fn run(

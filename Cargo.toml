@@ -4,3 +4,8 @@ members = ["grimshell", "dev/vinput"]
 
 [profile.release]
 lto = "thin"
+
+# dependencies (image decoding, fff, Lua) optimized even in dev builds:
+# decoding a large wallpaper is ~20x faster
+[profile.dev.package."*"]
+opt-level = 3

@@ -34,7 +34,7 @@ hotkey-overlay { skip-at-startup; }
 gestures { hot-corners { off; }; }
 screenshot-path "/tmp/grimshell-dev-%Y%m%d-%H%M%S.png"
 
-spawn-sh-at-startup "qs -p \"$GRIMSHELL_ROOT/shell\" 2>&1 | tee \"$GRIMSHELL_LOG\""
+spawn-sh-at-startup "GRIMSHELL_T0=$(date +%s%3N) qs -p \"$GRIMSHELL_ROOT/shell\" 2>&1 | tee \"$GRIMSHELL_LOG\""
 
 binds {
     Mod+Return { spawn "kitty"; }

@@ -14,6 +14,16 @@ Item {
 
     property string screenName
     readonly property string selected: Wallpaper.pathFor(screenName)
+    // thumbnails only once the dashboard has been opened (not at boot)
+    property bool seen: false
+    Component.onCompleted: seen = Shell.open === "dashboard"
+    Connections {
+        target: Shell
+        function onOpenChanged() {
+            if (Shell.open === "dashboard")
+                page.seen = true;
+        }
+    }
 
     function change() {
         Shell.close(); // the dialog is a normal window; get out of its way
@@ -107,7 +117,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            model: Wallpaper.images
+            model: page.seen ? Wallpaper.images : []
             readonly property int columns: 4
             cellWidth: width / columns
             cellHeight: cellWidth * 10 / 16 + 26
@@ -158,7 +168,8 @@ Item {
                         color: Theme.surface
                         Image {
                             anchors.fill: parent
-                            source: "file://" + th.modelData
+                            // cached 320×200 copy (made once by the daemon)
+                            source: ImageCache.url(th.modelData, 320, 200, false)
                             sourceSize: Qt.size(320, 200)
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
