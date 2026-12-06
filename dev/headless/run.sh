@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Headless preview: sway (software, headless) → nested niri → qs-desktop.
+# Fully isolated: private XDG_RUNTIME_DIR + D-Bus session; never touches the
+# real session. Runs a scenario script, then tears down only what it started.
+#
+#   dev/headless/run.sh <scenario.sh> [outdir]
+#
+# Scenario helpers: shot <name>, ipc <args…>, cursor <x> <y>, click [left|right|middle],
+#                   scroll <dy>, key <wtype args>, spawn <cmd…>, niri_action <action…>, wait_s <s>
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+SCENARIO=$(realpath "$1")
+OUT=${2:-$ROOT/dev/headless/out}
+mkdir -p "$OUT"
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/qs-headless.XXXXXX")
+chmod 700 "$WORK"
+export WORK SCENARIO OUT
+
+# isolation
+unset WAYLAND_DISPLAY DISPLAY NIRI_SOCKET SWAYSOCK HYPRLAND_INSTANCE_SIGNATURE
+export XDG_RUNTIME_DIR=$WORK
+[ -x "$ROOT/target/debug/vptr" ] || cargo build -q -p vptr --manifest-path "$ROOT/Cargo.toml"
+export QS_DESKTOP_ROOT=$ROOT QS_DESKTOP_LOG=$OUT/qs.log
+export QSD_BIN=$ROOT/target/debug/qsd QSD_CONFIG_DIR=${QSD_CONFIG_DIR:-$ROOT/dev/config}
+export QSD_STATE_DIR=$WORK/state
+# software rendering only
+export WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman
+export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
+export __EGL_VENDOR_LIBRARY_FILENAMES=/run/opengl-driver/share/glvnd/egl_vendor.d/50_mesa.json
+export QT_QPA_PLATFORM=wayland
+# apps spawned in the preview use the user's login shell (nushell), not the
+# dev shell's bash prompt/state
+export SHELL=$(getent passwd "$(id -un)" | cut -d: -f7)
+unset PS1 PROMPT_COMMAND STARSHIP_SHELL STARSHIP_SESSION_KEY DIRENV_DIR DIRENV_FILE DIRENV_DIFF DIRENV_WATCHES
+
+cat > "$WORK/dbus.conf" <<DBUS
+<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<busconfig>
+  <type>session</type>
+  <listen>unix:dir=$WORK</listen>
+  <auth>EXTERNAL</auth>
+  <policy context="default">
+    <allow send_destination="*" eavesdrop="true"/>
+    <allow eavesdrop="true"/>
+    <allow own="*"/>
+  </policy>
+</busconfig>
+DBUS
+
+dbus-run-session --config-file="$WORK/dbus.conf" -- bash -c '
+  set -u
+  sway -c "$QS_DESKTOP_ROOT/dev/headless/sway.conf" >"$WORK/sway.log" 2>&1 &
+  SWAY=$!
+  trap "kill $SWAY 2>/dev/null; wait $SWAY 2>/dev/null" EXIT
+  for i in $(seq 50); do ls "$XDG_RUNTIME_DIR"/sway-ipc.*.sock >/dev/null 2>&1 && break; sleep 0.1; done
+  export SWAYSOCK=$(ls "$XDG_RUNTIME_DIR"/sway-ipc.*.sock | head -1)
+  export WAYLAND_DISPLAY=wayland-1
+  # wait for nested niri + its IPC socket
+  for i in $(seq 100); do ls "$XDG_RUNTIME_DIR"/niri.wayland-*.sock >/dev/null 2>&1 && break; sleep 0.1; done
+  NIRI_SOCK=$(ls "$XDG_RUNTIME_DIR"/niri.wayland-*.sock 2>/dev/null | head -1)
+  NIRI_WL=$(basename "$NIRI_SOCK" | sed -E "s/^niri\.(wayland-[0-9]+)\..*/\1/")
+
+  # persistent virtual pointer (see dev/vptr); helpers write commands to fd 7
+  mkfifo "$WORK/vptr"
+  "$QS_DESKTOP_ROOT/target/debug/vptr" 1600 900 <"$WORK/vptr" >/dev/null 2>&1 &
+  exec 7>"$WORK/vptr"
+  # likewise keep a virtual keyboard alive so the seat always has one
+  wtype -s 86400000 >/dev/null 2>&1 &
+  KB=$!
+  trap "exec 7>&-; kill $KB $SWAY 2>/dev/null; wait $SWAY 2>/dev/null" EXIT
+
+  shot()   { sleep 0.4; grim -o HEADLESS-1 "$OUT/$1.png"; echo "shot: $OUT/$1.png"; }
+  ipc()    { WAYLAND_DISPLAY=$NIRI_WL qs -p "$QS_DESKTOP_ROOT/shell" ipc --any-display call "$@" || true; }
+  cursor() { echo "move $1 $2" >&7; }
+  click()  { echo "click ${1:-left}" >&7; }
+  scroll() { echo "scroll $1" >&7; }   # notches, negative = up
+  key()    { wtype "$@"; }   # e.g. key -k Escape, key hello, key -M alt -k space
+  spawn()  { (cd "$HOME" && WAYLAND_DISPLAY=$NIRI_WL NIRI_SOCKET=$NIRI_SOCK setsid "$@" >/dev/null 2>&1 &) }
+  niri_action() { NIRI_SOCKET=$NIRI_SOCK niri msg action "$@"; }
+  wait_s() { sleep "$1"; }
+  export -f shot ipc cursor click scroll key spawn niri_action wait_s
+  export OUT NIRI_WL NIRI_SOCK
+
+  sleep 4 # let qs start
+  if [ -z "$NIRI_SOCK" ]; then echo "niri did not start; sway log:"; tail -20 "$WORK/sway.log"; exit 1; fi
+  bash -c "source \"$SCENARIO\""
+' 
+status=$?
+cp "$WORK/sway.log" "$OUT/sway.log" 2>/dev/null || true
+rm -rf "$WORK"
+exit $status
