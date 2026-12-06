@@ -42,6 +42,12 @@ Loader {
             return power;
         case "notifications":
             return notifications;
+        case "launcher":
+            return launcher;
+        case "weather":
+            return weather;
+        case "clipboard":
+            return clipboard;
         default:
             return placeholder;
         }
@@ -93,6 +99,27 @@ Loader {
     Component {
         id: notifications
         Notifications {
+            item: root.config
+            bar: root.bar
+        }
+    }
+    Component {
+        id: launcher
+        Launcher {
+            item: root.config
+            bar: root.bar
+        }
+    }
+    Component {
+        id: weather
+        WeatherItem {
+            item: root.config
+            bar: root.bar
+        }
+    }
+    Component {
+        id: clipboard
+        ClipboardItem {
             item: root.config
             bar: root.bar
         }

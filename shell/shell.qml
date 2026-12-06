@@ -9,6 +9,7 @@ import qs.lock
 import qs.notifications
 import qs.osd
 import qs.powermenu
+import qs.clipboard
 import qs.spotlight
 import qs.services
 import qs.settings
@@ -29,6 +30,8 @@ ShellRoot {
     }
 
     LockScreen {}
+    // services that must run from the start (the clipboard watcher keeps history)
+    readonly property bool clipboardOn: Config.ready && Clipboard.enabled
     // the settings window exists only while open
     LazyLoader {
         active: Settings.open
@@ -86,6 +89,12 @@ ShellRoot {
             LazyLoader {
                 activeAsync: true
                 PowerMenu {
+                    modelData: perScreen.modelData
+                }
+            }
+            LazyLoader {
+                activeAsync: true
+                ClipboardPanel {
                     modelData: perScreen.modelData
                 }
             }

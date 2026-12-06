@@ -167,9 +167,12 @@ Singleton {
             Quickshell.execDetached(["xdg-open", path]);
     }
 
+    // category the next open starts in (the launcher bar item sets "apps")
+    property string nextCategory: ""
     function reset() {
         query = "";
-        category = cfg.default_category ?? "all";
+        category = nextCategory || (cfg.default_category ?? "all");
+        nextCategory = "";
         files = [];
         content = [];
     }
