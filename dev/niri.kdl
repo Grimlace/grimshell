@@ -1,0 +1,57 @@
+// Nested niri for developing qs-desktop (see `just dev`).
+// Running nested, niri uses Alt as Mod so it doesn't fight your real session.
+
+input {
+    keyboard {
+        xkb {
+            layout "latam"
+        }
+    }
+    touchpad {
+        tap
+        natural-scroll
+    }
+}
+
+layout {
+    gaps 12
+    center-focused-column "never"
+    default-column-width { proportion 0.5; }
+    focus-ring {
+        width 2
+        active-color "#cba6f7"
+        inactive-color "#45475a"
+    }
+}
+
+prefer-no-csd
+hotkey-overlay { skip-at-startup; }
+gestures { hot-corners { off; }; }
+screenshot-path "/tmp/qs-desktop-dev-%Y%m%d-%H%M%S.png"
+
+spawn-sh-at-startup "qs -p \"$QS_DESKTOP_ROOT/shell\" 2>&1 | tee \"$QS_DESKTOP_LOG\""
+
+binds {
+    Mod+Return { spawn "kitty"; }
+    Mod+Q { close-window; }
+    Mod+H { focus-column-left; }
+    Mod+L { focus-column-right; }
+    Mod+J { focus-window-down; }
+    Mod+K { focus-window-up; }
+    Mod+Shift+H { move-column-left; }
+    Mod+Shift+L { move-column-right; }
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+Shift+1 { move-column-to-workspace 1; }
+    Mod+Shift+2 { move-column-to-workspace 2; }
+    Mod+Shift+3 { move-column-to-workspace 3; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
+    Mod+Shift+5 { move-column-to-workspace 5; }
+    Mod+F { maximize-column; }
+    Mod+Shift+F { fullscreen-window; }
+    Mod+R { switch-preset-column-width; }
+    Mod+Shift+Q { quit skip-confirmation=true; }
+}
