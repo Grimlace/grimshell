@@ -7,12 +7,12 @@
 //   audio      up | down | mute | set <0-100> | get
 //   mic        up | down | mute | set <0-100> | get
 //   brightness up | down | set <0-100> | get
-//   media      playPause | next //   lock       lock | isLocked
-//   notifications toggle | clear | dnd <on|off|toggle> | count
-| previous | stop | cycle | get
+//   media      playPause | next | previous | stop | cycle | get
 //   shell      toggle | open | close <controlcenter|dashboard|spotlight|powermenu|…>
 //   theme      toggle | set <dark|light|auto> | get
 //   wallpaper  set <path> | next | prev | random | get | change (folder dialog)
+//   lock       lock | isLocked
+//   notifications toggle | clear | dnd <on|off|toggle> | count
 
 XF86AudioRaiseVolume allow-when-locked=true { spawn "grimshell" "ipc" "audio" "up"; }
 XF86AudioLowerVolume allow-when-locked=true { spawn "grimshell" "ipc" "audio" "down"; }
