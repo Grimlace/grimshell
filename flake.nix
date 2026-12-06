@@ -92,6 +92,8 @@
             meta = {
               description = "Personal Quickshell desktop shell for niri";
               mainProgram = "grimshell";
+              license = lib.licenses.asl20;
+              homepage = "https://github.com/Grimlace/grimshell";
               platforms = lib.platforms.linux;
             };
           };
