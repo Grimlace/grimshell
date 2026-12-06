@@ -37,7 +37,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Normal
     exclusiveZone: 0
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.namespace: "qs-desktop-controlcenter"
+    WlrLayershell.namespace: "grimshell-controlcenter"
     WlrLayershell.keyboardFocus: wanted ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     onWantedChanged: if (wanted) {

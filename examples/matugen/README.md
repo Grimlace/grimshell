@@ -1,6 +1,6 @@
-# matugen → qs-desktop
+# matugen → grimshell
 
-qs-desktop themes are JSON files keyed by Material 3 colour roles, which are
+grimshell themes are JSON files keyed by Material 3 colour roles, which are
 the same names matugen generates. These two templates turn a wallpaper into a
 dark and a light theme.
 
@@ -8,13 +8,13 @@ dark and a light theme.
 2. Add to `~/.config/matugen/config.toml`:
 
 ```toml
-[templates.qs-desktop-dark]
-input_path = "~/.config/matugen/templates/qs-desktop-dark.json"
-output_path = "~/.config/qs-desktop/themes/matugen-dark.json"
+[templates.grimshell-dark]
+input_path = "~/.config/matugen/templates/grimshell-dark.json"
+output_path = "~/.config/grimshell/themes/matugen-dark.json"
 
-[templates.qs-desktop-light]
-input_path = "~/.config/matugen/templates/qs-desktop-light.json"
-output_path = "~/.config/qs-desktop/themes/matugen-light.json"
+[templates.grimshell-light]
+input_path = "~/.config/matugen/templates/grimshell-light.json"
+output_path = "~/.config/grimshell/themes/matugen-light.json"
 ```
 
 3. In `settings.lua`:

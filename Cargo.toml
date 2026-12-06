@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["qsd", "dev/vptr"]
+members = ["grimshell", "dev/vptr"]
 
 [profile.release]
 lto = "thin"

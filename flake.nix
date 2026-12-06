@@ -1,5 +1,5 @@
 {
-  description = "qs-desktop — personal Quickshell desktop shell for niri";
+  description = "grimshell — personal Quickshell desktop shell for niri";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -24,7 +24,7 @@
 
           # Fonts the shell uses, layered on top of the system fontconfig so
           # nothing has to be installed system-wide while developing.
-          fontsConf = pkgs.writeText "qs-desktop-fonts.conf" ''
+          fontsConf = pkgs.writeText "grimshell-fonts.conf" ''
             <?xml version="1.0"?>
             <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
             <fontconfig>
@@ -36,7 +36,7 @@
         in
         {
           default = pkgs.mkShell {
-            name = "qs-desktop";
+            name = "grimshell";
 
             packages = with pkgs; [
               # --- Shell runtime + QML tooling ---
@@ -87,9 +87,13 @@
 
             shellHook = ''
               export XDG_DATA_DIRS="${pkgs.papirus-icon-theme}/share:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
-              echo "qs-desktop dev shell — quickshell $(qs --version 2>/dev/null | head -1)"
+              # in the repo: `grimshell` (target/debug) on PATH, aimed at ./shell
+              if [ -d "$PWD/grimshell" ]; then
+                export PATH="$PWD/target/debug:$PATH" GRIMSHELL_SHELL="$PWD/shell"
+              fi
+              echo "grimshell dev shell — quickshell $(qs --version 2>/dev/null | head -1)"
               echo "  run:   qs -p ./shell        (hot-reloads on save)"
-              echo "  test:  notify-send hello world"
+              echo "  ipc:   grimshell ipc   (cargo build first)"
             '';
           };
         }

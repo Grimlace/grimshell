@@ -4,12 +4,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Bridge to qsd: runs the Lua config and exposes the resulting tree.
+// Bridge to grimshell: runs the Lua config and exposes the resulting tree.
 // Everything in the shell reads settings from here, e.g. Config.bar.height.
 Singleton {
     id: root
 
-    // Full config object from qsd (settings.lua + init.lua merged over defaults).
+    // Full config object from grimshell (settings.lua + init.lua merged over defaults).
     property var data: fallback
     // Dotted paths changed by init.lua (the settings GUI shows these as locked).
     property var locked: []
@@ -63,7 +63,7 @@ Singleton {
         send({ type: "input", id: id, button: button });
     }
 
-    // Minimal config used until qsd answers (or if it cannot start at all).
+    // Minimal config used until grimshell answers (or if it cannot start at all).
     readonly property var fallback: ({
             theme: { palette: "catppuccin-mocha", mode: "dark", colors: {}, icons: "mono" },
             bar: { style: "full", items_style: "plain", position: "top", height: 34, margin: 0, radius: 0, padding: 10, spacing: 4, left: [], center: [{ id: "clock" }], right: [] },
@@ -76,7 +76,7 @@ Singleton {
         try {
             msg = JSON.parse(line);
         } catch (e) {
-            console.warn("[qsd] non-JSON output:", line);
+            console.warn("[grimshell] non-JSON output:", line);
             return;
         }
         switch (msg.type) {
@@ -100,7 +100,7 @@ Singleton {
             break;
         case "error":
             root.error = { stage: msg.stage, message: msg.message };
-            console.warn(`[qsd] ${msg.stage} error:\n${msg.message}`);
+            console.warn(`[grimshell] ${msg.stage} error:\n${msg.message}`);
             break;
         case "log":
             console.info(`[lua] ${msg.message}`);
@@ -110,17 +110,17 @@ Singleton {
 
     Process {
         id: proc
-        command: [Quickshell.env("QSD_BIN") || "qsd"]
+        command: [Quickshell.env("GRIMSHELL_BIN") || "grimshell"]
         running: true
         stdinEnabled: true
         stdout: SplitParser {
             onRead: line => root.handle(line)
         }
         stderr: SplitParser {
-            onRead: line => console.warn("[qsd]", line)
+            onRead: line => console.warn("[grimshell]", line)
         }
         onExited: (code, status) => {
-            console.warn(`[qsd] exited (${code}), restarting`);
+            console.warn(`[grimshell] exited (${code}), restarting`);
             restart.start();
         }
     }

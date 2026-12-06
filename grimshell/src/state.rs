@@ -1,6 +1,6 @@
 //! Runtime state that should survive restarts but is not configuration:
 //! e.g. the light/dark toggle, the chosen wallpaper. Lives in
-//! `$XDG_STATE_HOME/qs-desktop/state.json` (never in the stow-managed config).
+//! `$XDG_STATE_HOME/grimshell/state.json` (never in the stow-managed config).
 
 use crate::Paths;
 use serde_json::{Map, Value};

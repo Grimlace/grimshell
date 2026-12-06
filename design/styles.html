@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>qs-desktop styles</title>
+<title>grimshell styles</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Doto:wght@600;800&family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,300..500,0..1&display=block" rel="stylesheet">
 <style>
@@ -377,7 +377,7 @@ function renderBar(){
   left.appendChild(g);
   const t = document.createElement('div'); t.className = 'title isl';
   const w = WS[activeWs], a = w.apps[w.f??0];
-  t.innerHTML = a ? `<span class="app" style="background:${A[a][1]}"><span class="ms">${A[a][0]}</span></span>${({term:'kitty — ~/Documents/projects/qs-desktop',web:'Helium — Quickshell docs',code:'helix — Bar.qml',chat:'Vesktop — #dotfiles',music:'Spotify'})[a]}` : '<span style="opacity:.6">empty workspace</span>';
+  t.innerHTML = a ? `<span class="app" style="background:${A[a][1]}"><span class="ms">${A[a][0]}</span></span>${({term:'kitty — ~/Documents/projects/grimshell',web:'Helium — Quickshell docs',code:'helix — Bar.qml',chat:'Vesktop — #dotfiles',music:'Spotify'})[a]}` : '<span style="opacity:.6">empty workspace</span>';
   t.dataset.doc = 'L: Window list|M: Close window';
   left.appendChild(t);
   bindDoc(left);
@@ -446,7 +446,7 @@ md.innerHTML = '<span><b>L:</b> hover anything to see what each mouse button doe
 /* --- spotlight --- */
 const DATA = {
   Apps: [ ['term','kitty','Terminal'], ['web','Helium','Browser'], ['code','Helix','Editor'], ['files','Nautilus','Files'], ['music','Spotify','Music'] ],
-  Files: [ ['description','shell/bar/Bar.qml','~/Documents/projects/qs-desktop'], ['description','qsd/lua/prelude.lua','~/Documents/projects/qs-desktop'], ['image','catppuccin-wall.png','~/Pictures/walls'], ['folder','quickshell','~/.config'] ],
+  Files: [ ['description','shell/bar/Bar.qml','~/Documents/projects/grimshell'], ['description','grimshell/lua/prelude.lua','~/Documents/projects/grimshell'], ['image','catppuccin-wall.png','~/Pictures/walls'], ['folder','quickshell','~/.config'] ],
   Content: [ ['Bar.qml:18','readonly property var <mark>cfg</mark>: Config.bar'], ['prelude.lua:142','function qs.set(path, value)'], ['niri/config.kdl:370','Mod+Space { spawn "dms" "ipc" "call" "spotlight" }'] ]
 };
 const CATS = ['All','Apps','Files','Content']; let cat = 0;

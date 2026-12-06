@@ -22,7 +22,7 @@ Singleton {
 
     // ---------------------------------------------------------------- scheme
     // Themes are JSON files with Material 3 role names (what matugen emits);
-    // qsd resolves `palette` (dark) and `light_palette` and sends both.
+    // grimshell resolves `palette` (dark) and `light_palette` and sends both.
     // Mode: runtime toggle (state.json) wins over the config's theme.mode.
     property bool systemPrefersDark: true
     readonly property string mode: Config.state.theme_mode ?? cfg.mode ?? "dark"
@@ -34,7 +34,7 @@ Singleton {
     readonly property string schemeName: scheme?.name ?? "system"
     readonly property var overrides: cfg.colors ?? {}
 
-    // Until qsd answers, use the system Qt palette (no hardcoded colours).
+    // Until grimshell answers, use the system Qt palette (no hardcoded colours).
     SystemPalette {
         id: sys
         colorGroup: SystemPalette.Active

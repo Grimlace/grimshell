@@ -1,4 +1,4 @@
-// Nested niri for developing qs-desktop (see `just dev`).
+// Nested niri for developing grimshell (see `just dev`).
 // Running nested, niri uses Alt as Mod so it doesn't fight your real session.
 
 input {
@@ -27,9 +27,9 @@ layout {
 prefer-no-csd
 hotkey-overlay { skip-at-startup; }
 gestures { hot-corners { off; }; }
-screenshot-path "/tmp/qs-desktop-dev-%Y%m%d-%H%M%S.png"
+screenshot-path "/tmp/grimshell-dev-%Y%m%d-%H%M%S.png"
 
-spawn-sh-at-startup "qs -p \"$QS_DESKTOP_ROOT/shell\" 2>&1 | tee \"$QS_DESKTOP_LOG\""
+spawn-sh-at-startup "qs -p \"$GRIMSHELL_ROOT/shell\" 2>&1 | tee \"$GRIMSHELL_LOG\""
 
 binds {
     Mod+Return { spawn "kitty"; }
@@ -55,15 +55,15 @@ binds {
     Mod+R { switch-preset-column-width; }
     Mod+Shift+Q { quit skip-confirmation=true; }
 
-    // qs-desktop IPC (see examples/niri-binds.kdl)
-    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "qs -p \"$QS_DESKTOP_ROOT/shell\" ipc call audio up"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "qs -p \"$QS_DESKTOP_ROOT/shell\" ipc call audio down"; }
-    XF86AudioMute allow-when-locked=true { spawn-sh "qs -p \"$QS_DESKTOP_ROOT/shell\" ipc call audio mute"; }
-    XF86AudioMicMute allow-when-locked=true { spawn-sh "qs -p \"$QS_DESKTOP_ROOT/shell\" ipc call mic mute"; }
-    XF86MonBrightnessUp allow-when-locked=true { spawn-sh "qs -p \"$QS_DESKTOP_ROOT/shell\" ipc call brightness up"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn-sh "qs -p \"$QS_DESKTOP_ROOT/shell\" ipc call brightness down"; }
-    XF86AudioPlay allow-when-locked=true { spawn-sh "qs -p \"$QS_DESKTOP_ROOT/shell\" ipc call media playPause"; }
-    XF86AudioNext allow-when-locked=true { spawn-sh "qs -p \"$QS_DESKTOP_ROOT/shell\" ipc call media next"; }
-    XF86AudioPrev allow-when-locked=true { spawn-sh "qs -p \"$QS_DESKTOP_ROOT/shell\" ipc call media previous"; }
-    Mod+A { spawn-sh "qs -p \"$QS_DESKTOP_ROOT/shell\" ipc call shell toggle controlcenter"; }
+    // grimshell IPC (see examples/niri-binds.kdl)
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "grimshell" "ipc" "audio" "up"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "grimshell" "ipc" "audio" "down"; }
+    XF86AudioMute allow-when-locked=true { spawn "grimshell" "ipc" "audio" "mute"; }
+    XF86AudioMicMute allow-when-locked=true { spawn "grimshell" "ipc" "mic" "mute"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn "grimshell" "ipc" "brightness" "up"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "grimshell" "ipc" "brightness" "down"; }
+    XF86AudioPlay allow-when-locked=true { spawn "grimshell" "ipc" "media" "playPause"; }
+    XF86AudioNext allow-when-locked=true { spawn "grimshell" "ipc" "media" "next"; }
+    XF86AudioPrev allow-when-locked=true { spawn "grimshell" "ipc" "media" "previous"; }
+    Mod+A { spawn "grimshell" "ipc" "shell" "toggle" "controlcenter"; }
 }

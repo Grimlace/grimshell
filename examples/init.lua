@@ -1,4 +1,4 @@
--- qs-desktop init.lua — logic and scripting. Runs after settings.lua.
+-- grimshell init.lua — logic and scripting. Runs after settings.lua.
 -- Anything changed here wins over settings.lua, and the settings GUI shows
 -- it as "set in init.lua". Saving this file reloads the shell config live.
 local qs = require("qs")

@@ -1,6 +1,6 @@
--- qs-desktop settings — plain data.
+-- grimshell settings — plain data.
 -- The settings GUI reads and rewrites this file; you can edit it by hand too.
--- Anything not set here uses the built-in defaults (`qsd dump` shows the result).
+-- Anything not set here uses the built-in defaults (`grimshell dump` shows the result).
 -- Put logic, custom widgets and hooks in init.lua instead.
 return {
   theme = {

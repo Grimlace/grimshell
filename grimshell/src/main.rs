@@ -1,6 +1,6 @@
-//! qsd — qs-desktop helper daemon.
+//! grimshell — the helper binary of the grimshell desktop shell.
 //!
-//! Runs the user's Lua config (`settings.lua` + `init.lua`) and talks to the
+//! `grimshell` (no args / `daemon`) runs the user's Lua config (`settings.lua` + `init.lua`) and talks to the
 //! Quickshell side over JSON lines: config/widgets/errors/logs on stdout,
 //! commands on stdin. Exits when stdin closes (i.e. when the shell goes away).
 //!
@@ -49,15 +49,15 @@ impl Paths {
                 .filter(|p| p.is_absolute())
                 .unwrap_or_else(|| home.join(fallback))
         };
-        let config = std::env::var_os("QSD_CONFIG_DIR")
+        let config = std::env::var_os("GRIMSHELL_CONFIG_DIR")
             .map(PathBuf::from)
-            .unwrap_or_else(|| xdg("XDG_CONFIG_HOME", ".config").join("qs-desktop"));
-        let data = std::env::var_os("QSD_DATA_DIR")
+            .unwrap_or_else(|| xdg("XDG_CONFIG_HOME", ".config").join("grimshell"));
+        let data = std::env::var_os("GRIMSHELL_DATA_DIR")
             .map(PathBuf::from)
-            .unwrap_or_else(|| xdg("XDG_DATA_HOME", ".local/share").join("qs-desktop"));
-        let state = std::env::var_os("QSD_STATE_DIR")
+            .unwrap_or_else(|| xdg("XDG_DATA_HOME", ".local/share").join("grimshell"));
+        let state = std::env::var_os("GRIMSHELL_STATE_DIR")
             .map(PathBuf::from)
-            .unwrap_or_else(|| xdg("XDG_STATE_HOME", ".local/state").join("qs-desktop"));
+            .unwrap_or_else(|| xdg("XDG_STATE_HOME", ".local/state").join("grimshell"));
         Self {
             config,
             data,
@@ -161,7 +161,7 @@ fn daemon(paths: Paths) -> Result<()> {
         log(
             "info",
             format!(
-                "{} does not exist, using defaults (run `qsd init`)",
+                "{} does not exist, using defaults (run `grimshell init`)",
                 paths.config.display()
             ),
         );
@@ -259,6 +259,29 @@ fn dump(paths: &Paths) -> Result<()> {
     }
 }
 
+/// `grimshell ipc <target> <fn> [args…]` → `qs … ipc call …`; bare `grimshell ipc`
+/// lists targets. The shell is found via $GRIMSHELL_SHELL (a path, used by the
+/// dev session) or as the Quickshell config named "grimshell"
+/// (~/.config/quickshell/grimshell).
+fn ipc(args: Vec<String>) -> Result<()> {
+    use std::os::unix::process::CommandExt;
+    let mut cmd = std::process::Command::new("qs");
+    match std::env::var_os("GRIMSHELL_SHELL").filter(|p| !p.is_empty()) {
+        Some(path) => cmd.arg("-p").arg(path),
+        None => cmd.args(["-c", "grimshell"]),
+    };
+    cmd.arg("ipc");
+    match args.first().map(String::as_str) {
+        None | Some("show") => cmd.arg("show"),
+        Some("-h" | "--help") => {
+            println!("usage: grimshell ipc [<target> <function> [args…]]\n\nTargets and functions are listed by `grimshell ipc`.");
+            return Ok(());
+        }
+        Some(_) => cmd.arg("call").args(&args),
+    };
+    Err(cmd.exec()).context("running qs (is quickshell installed?)")
+}
+
 fn main() -> Result<()> {
     let paths = Paths::from_env();
     match std::env::args().nth(1).as_deref() {
@@ -280,6 +303,9 @@ fn main() -> Result<()> {
             );
             Ok(())
         }
-        Some(_) => bail!("usage: qsd [daemon|dump|init|paths|themes]"),
+        Some("ipc") => ipc(std::env::args().skip(2).collect()),
+        Some(_) => bail!(
+            "usage: grimshell [daemon|dump|init|paths|themes|ipc <target> <function> [args…]]"
+        ),
     }
 }

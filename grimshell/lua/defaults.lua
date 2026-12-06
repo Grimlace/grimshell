@@ -2,7 +2,7 @@
 -- lists (sequences) are replaced wholesale, tables are merged key by key.
 return {
   theme = {
-    palette = "catppuccin-mocha",       -- dark theme: themes/<name>.json or built-in (`qsd themes`)
+    palette = "catppuccin-mocha",       -- dark theme: themes/<name>.json or built-in (`grimshell themes`)
     light_palette = "catppuccin-latte", -- used when mode is "light" (or "auto" + light system)
     mode = "dark",                      -- "dark" | "light" | "auto" (follow system colour scheme)
     sync_system = true,                 -- also set the GNOME/GTK colour scheme when toggling

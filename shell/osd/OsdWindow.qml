@@ -47,7 +47,7 @@ PanelWindow {
     implicitHeight: card.height + 48 + (cfg.margin ?? 48)
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "qs-desktop-osd"
+    WlrLayershell.namespace: "grimshell-osd"
     mask: Region {}
 
     Surface {

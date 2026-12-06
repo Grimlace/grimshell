@@ -1,15 +1,18 @@
 root := justfile_directory()
-export QS_DESKTOP_ROOT := root
-export QSD_BIN := root / "target/debug/qsd"
-export QSD_CONFIG_DIR := root / "dev/config"
-export QS_DESKTOP_LOG := root / "dev/qs.log"
+export GRIMSHELL_ROOT := root
+export GRIMSHELL_BIN := root / "target/debug/grimshell"
+export GRIMSHELL_CONFIG_DIR := root / "dev/config"
+export GRIMSHELL_LOG := root / "dev/qs.log"
+# `grimshell ipc …` talks to this checkout's shell; the built binary comes first on PATH
+export GRIMSHELL_SHELL := root / "shell"
+export PATH := root / "target/debug:" + env("PATH")
 
 default:
     @just --list
 
-# build the qsd helper
+# build the grimshell helper
 build:
-    cargo build -p qsd
+    cargo build -p grimshell
 
 # nested niri with its own D-Bus session (no clash with DMS); Alt = Mod inside
 dev: build
@@ -21,12 +24,12 @@ shell: build
 
 # print the merged config produced by settings.lua + init.lua
 dump: build
-    {{QSD_BIN}} dump
+    {{GRIMSHELL_BIN}} dump
 
 # follow the shell log of the running dev session
 log:
-    tail -f {{QS_DESKTOP_LOG}}
+    tail -f {{GRIMSHELL_LOG}}
 
 lint:
-    cargo clippy -p qsd -- -D warnings
+    cargo clippy -p grimshell -- -D warnings
     cargo fmt --check

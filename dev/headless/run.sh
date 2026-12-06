@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Headless preview: sway (software, headless) → nested niri → qs-desktop.
+# Headless preview: sway (software, headless) → nested niri → grimshell.
 # Fully isolated: private XDG_RUNTIME_DIR + D-Bus session; never touches the
 # real session. Runs a scenario script, then tears down only what it started.
 #
@@ -20,9 +20,10 @@ export WORK SCENARIO OUT
 unset WAYLAND_DISPLAY DISPLAY NIRI_SOCKET SWAYSOCK HYPRLAND_INSTANCE_SIGNATURE
 export XDG_RUNTIME_DIR=$WORK
 [ -x "$ROOT/target/debug/vptr" ] || cargo build -q -p vptr --manifest-path "$ROOT/Cargo.toml"
-export QS_DESKTOP_ROOT=$ROOT QS_DESKTOP_LOG=$OUT/qs.log
-export QSD_BIN=$ROOT/target/debug/qsd QSD_CONFIG_DIR=${QSD_CONFIG_DIR:-$ROOT/dev/config}
-export QSD_STATE_DIR=$WORK/state
+export GRIMSHELL_ROOT=$ROOT GRIMSHELL_LOG=$OUT/qs.log GRIMSHELL_SHELL=$ROOT/shell
+export PATH=$ROOT/target/debug:$PATH
+export GRIMSHELL_BIN=$ROOT/target/debug/grimshell GRIMSHELL_CONFIG_DIR=${GRIMSHELL_CONFIG_DIR:-$ROOT/dev/config}
+export GRIMSHELL_STATE_DIR=$WORK/state
 # software rendering only
 export WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman
 export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
@@ -49,7 +50,7 @@ DBUS
 
 dbus-run-session --config-file="$WORK/dbus.conf" -- bash -c '
   set -u
-  sway -c "$QS_DESKTOP_ROOT/dev/headless/sway.conf" >"$WORK/sway.log" 2>&1 &
+  sway -c "$GRIMSHELL_ROOT/dev/headless/sway.conf" >"$WORK/sway.log" 2>&1 &
   SWAY=$!
   trap "kill $SWAY 2>/dev/null; wait $SWAY 2>/dev/null" EXIT
   for i in $(seq 50); do ls "$XDG_RUNTIME_DIR"/sway-ipc.*.sock >/dev/null 2>&1 && break; sleep 0.1; done
@@ -62,7 +63,7 @@ dbus-run-session --config-file="$WORK/dbus.conf" -- bash -c '
 
   # persistent virtual pointer (see dev/vptr); helpers write commands to fd 7
   mkfifo "$WORK/vptr"
-  "$QS_DESKTOP_ROOT/target/debug/vptr" 1600 900 <"$WORK/vptr" >/dev/null 2>&1 &
+  "$GRIMSHELL_ROOT/target/debug/vptr" 1600 900 <"$WORK/vptr" >/dev/null 2>&1 &
   exec 7>"$WORK/vptr"
   # likewise keep a virtual keyboard alive so the seat always has one
   wtype -s 86400000 >/dev/null 2>&1 &
@@ -70,7 +71,7 @@ dbus-run-session --config-file="$WORK/dbus.conf" -- bash -c '
   trap "exec 7>&-; kill $KB $SWAY 2>/dev/null; wait $SWAY 2>/dev/null" EXIT
 
   shot()   { sleep 0.4; grim -o HEADLESS-1 "$OUT/$1.png"; echo "shot: $OUT/$1.png"; }
-  ipc()    { WAYLAND_DISPLAY=$NIRI_WL qs -p "$QS_DESKTOP_ROOT/shell" ipc --any-display call "$@" || true; }
+  ipc()    { WAYLAND_DISPLAY=$NIRI_WL qs -p "$GRIMSHELL_ROOT/shell" ipc --any-display call "$@" || true; }
   cursor() { echo "move $1 $2" >&7; }
   click()  { echo "click ${1:-left}" >&7; }
   scroll() { echo "scroll $1" >&7; }   # notches, negative = up

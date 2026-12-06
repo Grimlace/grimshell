@@ -1,4 +1,4 @@
--- qsd prelude: builds the `qs` API. Called with (native, defaults).
+-- grimshell prelude: builds the `qs` API. Called with (native, defaults).
 local native, defaults = ...
 
 ---------------------------------------------------------------- helpers

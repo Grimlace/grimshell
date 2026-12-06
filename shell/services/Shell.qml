@@ -6,7 +6,7 @@ import Quickshell.Io
 
 // Which panel is open, and on which screen. One panel at a time.
 // Panels: "controlcenter", "dashboard", "spotlight", "powermenu", "notifications".
-// From niri:  spawn "qs" "-p" "<shell>" "ipc" "call" "shell" "toggle" "spotlight"
+// From niri / scripts:  grimshell ipc shell toggle spotlight
 Singleton {
     id: root
 
