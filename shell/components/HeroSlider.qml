@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import qs.theme
 
 // Big slider (control center): the whole capsule is the track, the fill ends
@@ -20,12 +21,28 @@ Item {
     implicitHeight: 40
     implicitWidth: 200
 
+    // the track's rounded shape; the fill and its accent edge are masked to
+    // it (clip alone cuts to a square box, so the corners would poke out)
+    Rectangle {
+        id: shape
+        anchors.fill: parent
+        radius: Theme.radiusMd
+        visible: false
+        layer.enabled: true
+    }
+
     Rectangle {
         id: bg
         anchors.fill: parent
         radius: Theme.radiusMd
         color: Theme.surface
-        clip: true
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: shape
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1
+        }
 
         Rectangle {
             id: fill
