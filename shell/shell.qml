@@ -77,6 +77,12 @@ ShellRoot {
             }
             LazyLoader {
                 activeAsync: true
+                QuickPanel {
+                    modelData: perScreen.modelData
+                }
+            }
+            LazyLoader {
+                activeAsync: true
                 Dashboard {
                     modelData: perScreen.modelData
                 }

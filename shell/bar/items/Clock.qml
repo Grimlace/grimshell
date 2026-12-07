@@ -21,7 +21,7 @@ BarButton {
 
     Text {
         text: Strftime.format(root.fmt, clock.date, root.localeName)
-        color: Theme.text
+        color: Theme.barText
         font.family: Theme.font(root.item.font ?? Config.clock.font ?? "clock")
         font.pixelSize: Theme.barFontSize - 0.5
         font.weight: Font.Medium

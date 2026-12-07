@@ -24,6 +24,6 @@ BarButton {
         icon: root.item.icon ?? "content_paste"
         size: Theme.barIconSize
         filled: root.active
-        color: Theme.ink
+        color: Theme.barInk
     }
 }

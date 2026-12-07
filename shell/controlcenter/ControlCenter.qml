@@ -23,6 +23,8 @@ PanelWindow {
     readonly property var cfg: Config.data.control_center ?? ({})
     // the left column's share of the width (control_center.split)
     readonly property real split: Math.max(0.2, Math.min(0.8, cfg.split ?? 0.5))
+    // everything inside drawn larger or smaller (text, rows, boxes): control_center.scale
+    readonly property real zoom: Math.max(0.7, Math.min(1.6, cfg.scale ?? 1.12))
     readonly property bool wanted: Shell.isOpen("controlcenter", modelData)
     readonly property real gap: Config.bar.margin + 8
 
@@ -66,9 +68,10 @@ PanelWindow {
     Surface {
         id: card
 
-        width: Math.min(win.cfg.width ?? 820, win.width - win.gap * 2)
+        // control_center.width is at scale 1; the panel grows with the scale
+        width: Math.min((win.cfg.width ?? 820) * win.zoom, win.width - win.gap * 2)
         // fit the content, up to control_center.height (or the screen)
-        height: Math.min(main.implicitHeight, win.cfg.height ?? Infinity, win.height - win.gap * 2)
+        height: Math.min(main.implicitHeight * win.zoom, win.cfg.height ?? Infinity, win.height - win.gap * 2)
         anchors.top: parent.top
         anchors.topMargin: win.gap
         // only the slide is animated, not x: on the first open the window's
@@ -104,7 +107,10 @@ PanelWindow {
         }
 
         Item {
-            anchors.fill: parent
+            width: parent.width / win.zoom
+            height: parent.height / win.zoom
+            scale: win.zoom
+            transformOrigin: Item.TopLeft
             focus: win.wanted
             Keys.onEscapePressed: Shell.close()
 

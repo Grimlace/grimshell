@@ -200,6 +200,13 @@ var pages = [
                 ]
             },
             {
+                title: "Colours",
+                fields: [
+                    { path: "bar.background", label: "Bar colour", type: "colorref", nullable: true, nullLabel: "Theme", help: "Its own colour, apart from the palette / matugen. Transparency stays in Style → Bar" },
+                    { path: "bar.foreground", label: "Icons and text", type: "colorref", nullable: true, nullLabel: "Theme", help: "Pick one that reads well on the bar colour" }
+                ]
+            },
+            {
                 title: "Text and icons",
                 fields: [
                     { path: "bar.font_size", label: "Text size", type: "number", min: 8, max: 24, step: 0.5, unit: "px", nullable: true, nullLabel: "theme",
@@ -213,6 +220,13 @@ var pages = [
     {
         id: "widgets", label: "Bar widgets", icon: "widgets",
         sections: [
+            {
+                title: "Status (network · bluetooth · volume · battery)",
+                fields: [
+                    { path: "status.mode", label: "Buttons", type: "choice", options: [{ key: "mesh", label: "One, opens the control center" }, { key: "split", label: "One each, opens just its own" }],
+                      help: "Split: clicking Wi-Fi shows only the networks, and so on. Right click any of them for the full control center" }
+                ]
+            },
             {
                 title: "Clock",
                 fields: [
@@ -368,6 +382,8 @@ var pages = [
                 fields: [
                     { path: "control_center.width", label: "Width", type: "slider", min: 400, max: 1400, step: 10, unit: "px" },
                     { path: "control_center.height", label: "Maximum height", type: "number", min: 300, max: 2000, step: 10, unit: "px", nullable: true, nullLabel: "fit" },
+                    { path: "control_center.scale", label: "Size of everything inside", type: "slider", min: 0.8, max: 1.5, step: 0.02, percent: true, help: "Text, rows and boxes, in the control center and the single panels" },
+                    { path: "control_center.panel_width", label: "Single panels width", type: "slider", min: 280, max: 640, step: 10, unit: "px", help: "Wi-Fi / Bluetooth / sound / battery panels (bar status split)" },
                     { path: "control_center.split", label: "Left column share", type: "slider", min: 0.2, max: 0.8, step: 0.05, percent: true, help: "How much of the width the left column takes" },
                     { path: "control_center.slider_height", label: "Volume / brightness sliders", type: "slider", min: 28, max: 72, step: 2, unit: "px" },
                     { path: "control_center.header_height", label: "Section headers", type: "slider", min: 28, max: 72, step: 2, unit: "px", help: "Also the height of a collapsed section" },

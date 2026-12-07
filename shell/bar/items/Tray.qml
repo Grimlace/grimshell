@@ -55,6 +55,7 @@ Row {
 
             ThemedIcon {
                 source: entry.modelData.icon
+                tint: Theme.barInk
                 implicitSize: root.iconSize
             }
         }

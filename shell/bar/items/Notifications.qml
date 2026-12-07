@@ -28,7 +28,7 @@ BarButton {
         size: Theme.barIconSize
         icon: Notifs.dnd ? "notifications_off" : "notifications"
         filled: Notifs.unread > 0
-        color: Notifs.dnd ? Theme.textFaint : Theme.ink
+        color: Notifs.dnd ? Theme.textFaint : Theme.barInk
 
         Rectangle {
             visible: Notifs.unread > 0 && !Notifs.dnd

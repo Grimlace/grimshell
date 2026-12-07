@@ -44,12 +44,12 @@ BarButton {
             anchors.verticalCenter: parent.verticalCenter
             icon: "keyboard"
             size: Theme.barIconSize
-            color: Theme.ink
+            color: Theme.barInk
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: root.short(Niri.layout)
-            color: Theme.text
+            color: Theme.barText
             font.family: Theme.fontMono
             font.pixelSize: Theme.barFontSize - 1.5
             font.weight: Font.DemiBold

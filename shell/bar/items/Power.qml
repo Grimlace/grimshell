@@ -22,6 +22,6 @@ BarButton {
     MaterialIcon {
         size: Theme.barIconSize
         icon: "power_settings_new"
-        color: root.hovered || root.active ? Theme.error : Theme.ink
+        color: root.hovered || root.active ? Theme.error : Theme.barInk
     }
 }

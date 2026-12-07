@@ -23,6 +23,6 @@ BarButton {
         icon: root.item.icon ?? "apps"
         size: Theme.barIconSize
         filled: root.active
-        color: Theme.ink
+        color: Theme.barInk
     }
 }

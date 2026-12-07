@@ -47,6 +47,8 @@ return {
   bar = {
     style = "full",   -- "full" | (future) "islands": the bar itself
     items_style = "plain", -- "plain" | "islands": a capsule behind each item
+    background = nil, -- the bar's own colour (a role or "#rrggbb"); nil = the theme's
+    foreground = nil, -- its icons and text; nil = the theme's
     position = "top",
     height = 34,
     margin = 0,       -- gap between bar and screen edges
@@ -154,6 +156,12 @@ return {
                           -- there and results grow downwards
   },
 
+  status = {
+    -- "mesh": one button for network · bluetooth · volume · battery that opens
+    -- the control center; "split": a button each, opening just its own panel
+    mode = "mesh",
+  },
+
   control_center = {
     width = 820,  -- px, clamped to the screen
     height = nil, -- px cap; nil = fit content (up to the screen)
@@ -167,9 +175,11 @@ return {
     max_networks = 6,
     max_devices = 8,
     -- sizes
+    scale = 1.12,          -- everything inside larger / smaller (text, rows, boxes)
+    panel_width = 380,     -- the single-section panels (status.mode = "split")
     split = 0.5,           -- the left column's share of the width
     slider_height = 40,    -- volume / brightness sliders
-    header_height = 46,    -- section headers (= a collapsed section's height)
+    header_height = 48,    -- section headers (= a collapsed section's height)
     subheader_height = 34, -- sound's sub-sections
     spacing = 8,           -- between sections
   },

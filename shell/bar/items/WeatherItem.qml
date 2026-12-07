@@ -30,13 +30,13 @@ BarButton {
             anchors.verticalCenter: parent.verticalCenter
             icon: Weather.ready ? Weather.icon : Weather.error ? "cloud_off" : "cloud"
             size: Theme.barIconSize
-            color: Theme.ink
+            color: Theme.barInk
         }
         Text {
             visible: Weather.ready
             anchors.verticalCenter: parent.verticalCenter
             text: Weather.deg(Weather.temp) + (root.item.show_text ? "  " + Weather.text : "")
-            color: Theme.text
+            color: Theme.barText
             font.family: Theme.fontUi
             font.pixelSize: Theme.barFontSize - 0.5
             font.weight: Font.Medium

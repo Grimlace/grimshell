@@ -27,9 +27,9 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: root.nested ? Theme.radiusSm + 2 : Theme.radiusMd
-        color: "transparent"
+        color: root.nested ? "transparent" : Theme.section
         border.width: root.nested ? 0 : 1
-        border.color: Theme.frame
+        border.color: Theme.sectionBorder
     }
 
     Item {
@@ -65,7 +65,7 @@ Item {
 
             Text {
                 text: root.title.toUpperCase()
-                color: root.nested ? Theme.textMuted : Theme.textDim
+                color: root.nested ? Theme.textMuted : Theme.primary
                 font.family: Theme.fontMono
                 font.pixelSize: root.nested ? 10 : 11
                 font.weight: Font.Bold

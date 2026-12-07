@@ -12,6 +12,8 @@ Item {
     property bool active: false
     property bool hoverEnabled: true
     property bool clickable: true
+    // no capsule / hover fill of its own (a container of other buttons)
+    property bool bare: false
     property string tooltip: ""
     // false: the wheel passes through to the bar (bar.scroll)
     property bool scrollable: false
@@ -28,12 +30,13 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
+        visible: !root.bare
         color: {
             if (root.islands)
                 return (root.active || (root.hovered && root.hoverEnabled)) ? Theme.islandHover : Theme.island;
             if (root.active)
-                return Theme.selected;
-            return root.hovered && root.hoverEnabled ? Theme.hover : "transparent";
+                return Qt.alpha(Theme.barText, 0.1);
+            return root.hovered && root.hoverEnabled ? Theme.barHover : "transparent";
         }
         Behavior on color {
             ColorAnimation {

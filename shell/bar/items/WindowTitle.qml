@@ -31,7 +31,7 @@ Row {
         width: Math.min(implicitWidth, root.opts.max_width ?? 360)
         text: root.win?.title ?? ""
         elide: Text.ElideRight
-        color: Theme.textDim
+        color: Qt.alpha(Theme.barText, 0.75)
         font.family: Theme.fontUi
         font.pixelSize: Theme.barFontSize
     }

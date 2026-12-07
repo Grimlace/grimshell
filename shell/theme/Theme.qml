@@ -148,9 +148,19 @@ Singleton {
 
     // ---------------------------------------------------------------- derived tokens
     // Surfaces
-    readonly property color glass: token("glass", Qt.alpha(backgroundAlt, barOpacity))        // bar
+    // The bar can have its own colours, apart from the palette / matugen:
+    // bar.background / bar.foreground = a role or "#rrggbb" (nil = the theme's)
+    readonly property color barBase: Config.bar.background ? resolve(String(Config.bar.background)) : backgroundAlt
+    readonly property color barText: Config.bar.foreground ? resolve(String(Config.bar.foreground)) : text
+    readonly property color barInk: Config.bar.foreground ? Qt.alpha(barText, 0.82) : ink
+    readonly property color barHover: Qt.alpha(barText, 0.08)
+    readonly property color glass: token("glass", Qt.alpha(barBase, barOpacity))        // bar
     readonly property color popup: token("popup", Qt.alpha(backgroundAlt, panelOpacity))        // panels, menus
     readonly property color card: token("card", Qt.alpha(surface, cardOpacity))  // grouped blocks inside panels
+    // control center sections: a step up from the panel, faintly tinted with
+    // the accent so each block reads as its own thing on any palette
+    readonly property color section: token("section", Qt.alpha(Qt.tint(surfaceHigh, Qt.alpha(primary, dark ? 0.07 : 0.05)), Math.min(1, cardOpacity + 0.25)))
+    readonly property color sectionBorder: token("sectionBorder", Qt.alpha(Qt.tint(resolve("outlineVariant"), Qt.alpha(primary, 0.15)), 0.55 * borderStrength))
     readonly property color island: token("island", Qt.alpha(surface, islandOpacity))           // bar item capsules
     readonly property color islandHover: token("islandHover", Qt.alpha(surfaceHigh, Math.min(1, islandOpacity + 0.1)))
     // Lines

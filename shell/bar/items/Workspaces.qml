@@ -33,9 +33,9 @@ BarButton {
 
     // dots that aren't the current one: the active colour, darkened toward the
     // bar so they follow matugen / any palette
-    readonly property color dotColor: Qt.tint(Theme.backgroundAlt, Qt.alpha(Theme.primary, 0.42))
-    readonly property color dotHoverColor: Qt.tint(Theme.backgroundAlt, Qt.alpha(Theme.primary, 0.65))
-    readonly property color emptyColor: Qt.tint(Theme.backgroundAlt, Qt.alpha(Theme.primary, 0.3))
+    readonly property color dotColor: Qt.tint(Theme.barBase, Qt.alpha(Theme.primary, 0.42))
+    readonly property color dotHoverColor: Qt.tint(Theme.barBase, Qt.alpha(Theme.primary, 0.65))
+    readonly property color emptyColor: Qt.tint(Theme.barBase, Qt.alpha(Theme.primary, 0.3))
 
     // the active pill is one indicator that slides between workspaces: the
     // leading edge runs ahead and the trailing one catches up, so it
