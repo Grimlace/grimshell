@@ -16,9 +16,16 @@ Item {
     property date selected: Calendar.today
     readonly property bool onToday: +selected === +Calendar.today
     readonly property var list: onToday ? Calendar.upcoming(20) : Calendar.on(selected)
+    // the left column only shows when it has something; otherwise the clock
+    // and month sit in the middle of the page
+    readonly property bool hasEvents: list.length > 0
+    readonly property bool showWeather: Weather.enabled && Weather.ready
+    readonly property bool showMedia: Media.active && Config.data.dashboard?.calendar_media !== false
+    readonly property bool leftShown: hasEvents || showWeather || showMedia
 
     // ------------------------------------------------------------ left: clock + events
     ColumnLayout {
+        visible: page.leftShown
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.bottom: parent.bottom
@@ -93,6 +100,7 @@ Item {
         }
 
         Text {
+            visible: page.hasEvents
             Layout.topMargin: weatherRow.visible ? 20 : 4
             Layout.bottomMargin: 6
             text: page.onToday ? "UPCOMING" : Strftime.format("%A %d %B", page.selected, ClockTools.locale).toUpperCase()
@@ -103,8 +111,15 @@ Item {
             font.letterSpacing: 1
         }
 
+        Item {
+            // keeps now playing at the bottom when there are no events
+            visible: !page.hasEvents
+            Layout.fillHeight: true
+        }
+
         ListView {
             id: events
+            visible: page.hasEvents
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
@@ -232,7 +247,13 @@ Item {
     // ------------------------------------------------------------ right: month
     ColumnLayout {
         id: side
-        anchors.right: parent.right
+        x: page.leftShown ? page.width - width - 18 : Math.round((page.width - width) / 2)
+        Behavior on x {
+            NumberAnimation {
+                duration: Theme.durSlow
+                easing.type: Theme.easing
+            }
+        }
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.margins: 18
@@ -416,12 +437,52 @@ Item {
             }
         }
 
-        ListRow {
-            Layout.fillWidth: true
-            icon: "add"
-            title: `New event on ${Calendar.fmt(page.selected, "ddd d")}`
-            meta: ".ics"
-            onClicked: editor.create(page.selected)
+        // a framed button, so it reads as one
+        Rectangle {
+            id: newEvent
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: 4
+            implicitWidth: newRow.implicitWidth + 28
+            implicitHeight: 34
+            radius: height / 2
+            color: newMouse.pressed ? Theme.pressed : newMouse.containsMouse ? Theme.accentSoft : "transparent"
+            border.width: 1
+            border.color: newMouse.containsMouse ? Theme.accentLine : Theme.frameStrong
+            Behavior on color {
+                ColorAnimation {
+                    duration: Theme.durFast
+                }
+            }
+            Row {
+                id: newRow
+                anchors.centerIn: parent
+                spacing: 8
+                MaterialIcon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    icon: "add"
+                    size: 17
+                    color: Theme.primary
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: `New event on ${Calendar.fmt(page.selected, "ddd d")}`
+                    color: Theme.text
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.fontSize - 0.5
+                }
+            }
+            MouseArea {
+                id: newMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: editor.create(page.selected)
+            }
+            Tooltip {
+                target: newEvent
+                text: "Saved as an .ics file in your calendar folder"
+                show: newMouse.containsMouse
+            }
         }
     }
 
