@@ -12,7 +12,7 @@ import qs.components
 Section {
     id: root
 
-    readonly property var tiles: (Config.data.control_center?.quick ?? ["dnd", "awake", "airplane", "mic", "dark"]).filter(t => t !== "profile" || root.profile !== "")
+    readonly property var tiles: (Config.data.control_center?.quick ?? ["dnd", "awake", "airplane", "mic", "dark", "night"]).filter(t => t !== "profile" || root.profile !== "")
     readonly property int cols: Math.min(3, Math.max(1, tiles.length))
     readonly property string profile: ({
             [PowerProfile.PowerSaver]: "saver",
@@ -104,6 +104,12 @@ Section {
                             on: Audio.micMuted,
                             tip: "Mute the microphone"
                         },
+                        night: !NightLight.available ? null : {
+                            icon: "nightlight",
+                            label: "Night light",
+                            on: NightLight.on,
+                            tip: `Warmer colours (${NightLight.temperature} K)`
+                        },
                         dark: {
                             icon: Theme.dark ? "dark_mode" : "light_mode",
                             label: Theme.dark ? "Dark" : "Light",
@@ -134,6 +140,9 @@ Section {
                         break;
                     case "dark":
                         Theme.toggleMode();
+                        break;
+                    case "night":
+                        NightLight.toggle();
                         break;
                     case "profile":
                         root.setProfile(root.profiles[(root.profiles.indexOf(root.profile) + 1) % root.profiles.length]);

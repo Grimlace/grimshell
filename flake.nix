@@ -87,7 +87,7 @@
                 --set-default GRIMSHELL_SHELL $out/share/grimshell/shell \
                 --set-default FONTCONFIG_FILE ${fontsConf} \
                 --prefix PATH : ${lib.makeBinPath [ qs ]} \
-                --suffix PATH : ${lib.makeBinPath (with pkgs; [ zenity libnotify brightnessctl cliphist wl-clipboard glib pipewire qrencode ])}
+                --suffix PATH : ${lib.makeBinPath (with pkgs; [ zenity libnotify brightnessctl cliphist wl-clipboard glib pipewire qrencode gammastep ])}
             '';
             meta = {
               description = "Personal Quickshell desktop shell for niri";
@@ -153,6 +153,7 @@
               cliphist # clipboard history
               wl-clipboard
               qrencode # Wi-Fi share codes
+              gammastep # night light
               playerctl # MPRIS testing
               jq
               fd

@@ -167,7 +167,7 @@ return {
     height = nil, -- px cap; nil = fit content (up to the screen)
     -- always open at the top: sliders (any order/subset): volume, mic, brightness
     levels = { "volume", "mic", "brightness" },
-    quick = { "dnd", "awake", "airplane", "mic", "dark" }, -- quick setting tiles (also: profile)
+    quick = { "dnd", "awake", "airplane", "mic", "dark", "night" }, -- quick setting tiles (also: profile)
     power_profile = true, -- the Saver / Balanced / Performance switch above the tiles
     -- below, two by two (any order/subset): wifi, bluetooth, sound, displays, clipboard
     -- all collapsed each time it opens; an open one takes the whole width
@@ -201,6 +201,10 @@ return {
     center_width = 400,      -- center opened from the bell
     center_width_large = 560, -- center opened by keybind (centred)
     screen = nil,            -- output name for popups; nil = the focused one
+  },
+
+  night_light = {
+    temperature = 4000, -- kelvin while on (lower = warmer); needs gammastep
   },
 
   osd = {
