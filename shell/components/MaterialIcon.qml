@@ -17,7 +17,7 @@ Text {
     font.family: Theme.iconFont
     font.pixelSize: size
     font.variableAxes: ({ "FILL": filled ? 1 : 0, "wght": weight, "opsz": Math.min(48, Math.max(20, size)) })
-    renderType: Text.NativeRendering
+    renderType: Text.CurveRendering
     verticalAlignment: Text.AlignVCenter
     horizontalAlignment: Text.AlignHCenter
 

@@ -5,7 +5,8 @@ import qs.theme
 
 // Collapsible titled frame (Genera-style header: mono, uppercase, dim).
 // The summary shows in the header while collapsed. `headerExtra` holds
-// controls placed before the chevron (e.g. a Toggle).
+// controls placed before the chevron (e.g. a Toggle). `fixed`: always open,
+// no chevron, the summary always shows. `columns`: its rows side by side.
 Item {
     id: root
 
@@ -13,6 +14,10 @@ Item {
     property string summary
     property bool collapsed: false
     property bool nested: false
+    property bool fixed: false
+    property int columns: 1
+    // open, or still closing (its box keeps its size until the body is gone)
+    readonly property bool expanded: clipper.height > 0.5
     // use instead of `visible` so Loaders/layouts collapse the space too
     property bool shown: true
     default property alias content: body.data
@@ -52,7 +57,8 @@ Item {
         MouseArea {
             id: headerMouse
             anchors.fill: parent
-            hoverEnabled: true
+            hoverEnabled: !root.fixed
+            enabled: !root.fixed
             cursorShape: Qt.PointingHandCursor
             onClicked: root.toggleRequested()
         }
@@ -79,7 +85,7 @@ Item {
                 font.family: Theme.fontUi
                 font.pixelSize: Theme.fontSizeSmall
                 elide: Text.ElideRight
-                opacity: root.collapsed ? 1 : 0
+                opacity: root.collapsed || root.fixed ? 1 : 0
                 Behavior on opacity {
                     NumberAnimation {
                         duration: Theme.durNormal
@@ -91,6 +97,7 @@ Item {
                 spacing: 8
             }
             MaterialIcon {
+                visible: !root.fixed
                 icon: "expand_more"
                 size: root.nested ? 16 : 18
                 color: Theme.textFaint
@@ -110,9 +117,9 @@ Item {
         id: clipper
         anchors.top: header.bottom
         width: parent.width
-        height: root.collapsed ? 0 : body.implicitHeight + (root.nested ? 4 : 8)
+        height: root.collapsed && !root.fixed ? 0 : body.implicitHeight + (root.nested ? 4 : 8)
         clip: true
-        opacity: root.collapsed ? 0 : 1
+        opacity: root.collapsed && !root.fixed ? 0 : 1
         Behavior on height {
             NumberAnimation {
                 duration: Theme.durSlow
@@ -125,11 +132,13 @@ Item {
             }
         }
 
-        ColumnLayout {
+        GridLayout {
             id: body
             x: root.nested ? 0 : 6
             width: parent.width - x * 2
-            spacing: 0
+            columns: root.columns
+            columnSpacing: 6
+            rowSpacing: 0
         }
     }
 }

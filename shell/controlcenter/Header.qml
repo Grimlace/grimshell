@@ -6,15 +6,15 @@ import qs.services
 import qs.theme
 import qs.components
 
-// avatar · user @ host · "niri · up 1d 2h · 96% charging" · action buttons
+// your picture · user name · screenshot, settings, lock, power
 RowLayout {
     id: root
-    spacing: 12
+    spacing: 6
 
     Layout.leftMargin: 16
     Layout.rightMargin: 16
-    Layout.topMargin: 14
-    Layout.bottomMargin: 10
+    Layout.topMargin: 12
+    Layout.bottomMargin: 12
 
     Rectangle {
         implicitWidth: 36
@@ -47,23 +47,15 @@ RowLayout {
         }
     }
 
-    Column {
+    Text {
         Layout.fillWidth: true
-        spacing: 2
-        Text {
-            textFormat: Text.StyledText
-            text: `${SystemInfo.user} <font color="${Theme.textMuted}">@ ${SystemInfo.host}</font>`
-            color: Theme.text
-            font.family: Theme.fontUi
-            font.pixelSize: Theme.fontSize + 1
-            font.weight: Font.DemiBold
-        }
-        Text {
-            text: ["niri", `up ${SystemInfo.uptimeText}`, Battery.present ? Battery.summary : ""].filter(s => s).join(" · ")
-            color: Theme.textMuted
-            font.family: Theme.fontMono
-            font.pixelSize: Theme.fontSizeTiny + 1
-        }
+        Layout.leftMargin: 6
+        text: SystemInfo.user
+        elide: Text.ElideRight
+        color: Theme.text
+        font.family: Theme.fontUi
+        font.pixelSize: Theme.fontSize + 2
+        font.weight: Font.DemiBold
     }
 
     IconButton {
@@ -74,10 +66,10 @@ RowLayout {
             Niri.action(b === "right" ? { ScreenshotScreen: {} } : { Screenshot: {} });
         }
     }
-    IconButton {
-        icon: Theme.dark ? "light_mode" : "dark_mode"
-        tooltip: Theme.dark ? "Light mode" : "Dark mode"
-        onClicked: Theme.toggleMode()
+    Rectangle {
+        implicitWidth: 1
+        implicitHeight: 18
+        color: Theme.line
     }
     IconButton {
         icon: "settings"

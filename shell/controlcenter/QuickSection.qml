@@ -5,14 +5,15 @@ import qs.services
 import qs.theme
 import qs.components
 
-// Power profile + toggles. Tiles (control_center.quick, any order/subset):
+// Always open: power profile + toggles; battery in its header. Tiles (control_center.quick, any order/subset):
 //   dnd · awake (pauses idle: lock / screen off / suspend) · airplane · mic · dark ·
 //   profile (cycles the power profile)
 // control_center.power_profile = false hides the profile switch above them.
 Section {
     id: root
 
-    readonly property var tiles: Config.data.control_center?.quick ?? ["dnd", "awake", "airplane", "mic", "dark", "profile"]
+    readonly property var tiles: (Config.data.control_center?.quick ?? ["dnd", "awake", "airplane", "mic", "dark"]).filter(t => t !== "profile" || root.profile !== "")
+    readonly property int cols: Math.min(3, Math.max(1, tiles.length))
     readonly property string profile: ({
             [PowerProfile.PowerSaver]: "saver",
             [PowerProfile.Balanced]: "balanced",
@@ -30,26 +31,13 @@ Section {
     readonly property bool airplane: !Network.wifiEnabled && !BluetoothState.enabled
 
     title: "Quick settings"
-    summary: [profile ? profile[0].toUpperCase() + profile.slice(1) : "", Shell.flag("awake") ? "Awake" : "", Shell.flag("dnd") ? "DND" : ""].filter(s => s).join(" · ")
-    collapsed: Shell.isCollapsed("quick")
-    onToggleRequested: Shell.toggleCollapsed("quick")
+    summary: Battery.present ? Battery.summary : ""
+    fixed: true
 
-    Text {
-        visible: root.profile !== "" && root.showSwitch
-        Layout.leftMargin: 8
-        Layout.topMargin: 2
-        Layout.bottomMargin: 4
-        text: "POWER PROFILE"
-        color: Theme.textFaint
-        font.family: Theme.fontMono
-        font.pixelSize: 10
-        font.weight: Font.Bold
-        font.letterSpacing: 0.8
-    }
     Segmented {
         visible: root.profile !== "" && root.showSwitch
         Layout.fillWidth: true
-        Layout.bottomMargin: 8
+        Layout.bottomMargin: 6
         options: [
             {
                 key: "saver",
@@ -76,7 +64,7 @@ Section {
     GridLayout {
         Layout.fillWidth: true
         Layout.bottomMargin: 4
-        columns: 3
+        columns: root.cols
         columnSpacing: 6
         rowSpacing: 6
 
@@ -85,6 +73,7 @@ Section {
             delegate: QuickTile {
                 id: tile
                 required property string modelData
+                required property int index
                 readonly property var spec: ({
                         dnd: {
                             icon: "do_not_disturb_on",
@@ -127,6 +116,8 @@ Section {
                 visible: spec !== null
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
+                // the last one stretches over a short last row
+                Layout.columnSpan: index === root.tiles.length - 1 ? root.cols - (index % root.cols) : 1
                 icon: spec?.icon ?? ""
                 label: spec?.label ?? modelData
                 on: spec?.on ?? false

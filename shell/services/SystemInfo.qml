@@ -4,7 +4,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// User, host, uptime, avatar (~/.face) for the control center header.
+// User, host, uptime, avatar for the control center header. The picture:
+// ~/.face, else ~/.face.icon, else AccountsService's (the login screen's).
 Singleton {
     id: root
 
@@ -27,12 +28,19 @@ Singleton {
         id: hostFile
         path: "/proc/sys/kernel/hostname"
     }
+    readonly property var faces: [`${home}/.face`, `${home}/.face.icon`, `/var/lib/AccountsService/icons/${user}`]
+    property int faceIndex: 0
     FileView {
         id: faceFile
-        path: `${root.home}/.face`
+        path: root.faces[root.faceIndex] ?? ""
         printErrors: false
-        onLoaded: root.avatar = `file://${root.home}/.face`
-        onLoadFailed: root.avatar = ""
+        blockLoading: false
+        onLoaded: root.avatar = "file://" + path
+        onLoadFailed: {
+            root.avatar = "";
+            if (root.faceIndex < root.faces.length - 1)
+                root.faceIndex++;
+        }
     }
     FileView {
         id: uptimeFile

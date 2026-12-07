@@ -19,6 +19,7 @@ Section {
 
     RowLayout {
         Layout.fillWidth: true
+        Layout.columnSpan: root.columns
         Layout.margins: 2
         Layout.bottomMargin: 4
         spacing: 8

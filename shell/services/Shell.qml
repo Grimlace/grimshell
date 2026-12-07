@@ -38,15 +38,34 @@ Singleton {
         open = "";
     }
 
-    // Collapsible sections ("wifi", "sound.apps" …): the user's last choice
-    // (state.json) wins over control_center.collapsed in the config.
+    // Collapsible sections. The control center's own sections (wifi,
+    // bluetooth, sound, displays, clipboard) start collapsed every time it
+    // opens, except those in control_center.start_open; sub-sections
+    // ("sound.apps" …) keep the user's last choice (state.json), else
+    // control_center.collapsed.
+    readonly property var panelSections: ["wifi", "bluetooth", "sound", "displays", "clipboard"]
+    property var openSections: ({})
+    function resetSections() {
+        const o = {};
+        const keys = Config.data.control_center?.start_open;
+        // an empty Lua table comes through as {}, not []
+        for (const k of Array.isArray(keys) ? keys : [])
+            o[k] = true;
+        openSections = o;
+    }
     function isCollapsed(key: string): bool {
+        if (panelSections.includes(key))
+            return openSections[key] !== true;
         const s = Config.state.collapsed ?? {};
         if (s[key] !== undefined)
             return s[key];
         return (Config.data.control_center?.collapsed ?? []).includes(key);
     }
     function toggleCollapsed(key: string) {
+        if (panelSections.includes(key)) {
+            openSections = Object.assign({}, openSections, { [key]: isCollapsed(key) });
+            return;
+        }
         Config.setState("collapsed", Object.assign({}, Config.state.collapsed ?? {}, { [key]: !isCollapsed(key) }));
     }
 

@@ -165,19 +165,23 @@ return {
   control_center = {
     width = 820,  -- px, clamped to the screen
     height = nil, -- px cap; nil = fit content (up to the screen)
-    -- sections per column (any order/subset): sound, wifi, bluetooth, displays, quick
-    left = { "sound" },
-    right = { "wifi", "bluetooth", "displays", "quick" },
-    sound = { "now_playing", "apps", "output", "input" }, -- sound sub-sections
-    quick = { "dnd", "awake", "airplane", "mic", "dark", "profile" }, -- quick setting tiles
+    -- always open at the top: sliders (any order/subset): volume, mic, brightness
+    levels = { "volume", "mic", "brightness" },
+    quick = { "dnd", "awake", "airplane", "mic", "dark" }, -- quick setting tiles (also: profile)
     power_profile = true, -- the Saver / Balanced / Performance switch above the tiles
-    collapsed = { "displays", "sound.output", "sound.input" }, -- initially collapsed
-    max_networks = 6,
+    -- below, two by two (any order/subset): wifi, bluetooth, sound, displays, clipboard
+    -- all collapsed each time it opens; an open one takes the whole width
+    sections = { "wifi", "bluetooth", "sound", "displays", "clipboard" },
+    start_open = { },     -- sections open when it opens
+    sound = { "now_playing", "apps", "output", "input" }, -- sound sub-sections
+    collapsed = { "sound.output", "sound.input" }, -- sub-sections initially collapsed
+    max_networks = 8,
     max_devices = 8,
+    max_clips = 10,       -- clipboard history entries shown (needs cliphist)
     -- sizes
     scale = 1.12,          -- everything inside larger / smaller (text, rows, boxes)
     panel_width = 380,     -- the single-section panels (status.mode = "split")
-    split = 0.5,           -- the left column's share of the width
+    split = 0.5,           -- the levels' share of the width beside quick settings
     slider_height = 40,    -- volume / brightness sliders
     header_height = 48,    -- section headers (= a collapsed section's height)
     subheader_height = 34, -- sound's sub-sections

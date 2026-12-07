@@ -22,6 +22,8 @@ Section {
         delegate: Loader {
             required property string modelData
             Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            Layout.alignment: Qt.AlignTop
             visible: item?.shown ?? true
             sourceComponent: ({
                     now_playing: nowPlaying,

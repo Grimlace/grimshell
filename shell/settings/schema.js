@@ -20,8 +20,8 @@ const powerActions = [
     { key: "logout", label: "Log out" }, { key: "reboot", label: "Restart" }, { key: "poweroff", label: "Shut down" }
 ];
 const ccSections = [
-    { key: "sound", label: "Sound" }, { key: "wifi", label: "Wi-Fi" }, { key: "bluetooth", label: "Bluetooth" },
-    { key: "displays", label: "Displays" }, { key: "quick", label: "Quick settings" }
+    { key: "wifi", label: "Wi-Fi" }, { key: "bluetooth", label: "Bluetooth" }, { key: "sound", label: "Sound" },
+    { key: "displays", label: "Displays" }, { key: "clipboard", label: "Clipboard" }
 ];
 
 var pages = [
@@ -364,17 +364,22 @@ var pages = [
             {
                 title: "Layout",
                 fields: [
-                    { path: "control_center.left", label: "Left column", type: "order", options: ccSections },
-                    { path: "control_center.right", label: "Right column", type: "order", options: ccSections },
+                    { path: "control_center.levels", label: "Levels", type: "order",
+                      options: [{ key: "volume", label: "Volume" }, { key: "mic", label: "Microphone" }, { key: "brightness", label: "Brightness" }],
+                      help: "Sliders at the top, always open" },
+                    { path: "control_center.sections", label: "Sections", type: "order", options: ccSections,
+                      help: "Two by two below; an open one takes the whole width. Clipboard needs cliphist" },
+                    { path: "control_center.start_open", label: "Open when it opens", type: "set", options: ccSections,
+                      help: "The rest start collapsed every time" },
                     { path: "control_center.quick", label: "Quick settings", type: "order",
                       options: [{ key: "dnd", label: "Do not disturb" }, { key: "awake", label: "Stay awake" }, { key: "airplane", label: "Airplane" },
                                 { key: "mic", label: "Mic mute" }, { key: "dark", label: "Dark mode" }, { key: "profile", label: "Power profile" }] },
                     { path: "control_center.power_profile", label: "Power profile switch", type: "toggle",
                       help: "Saver / Balanced / Performance above the quick settings (needs power-profiles-daemon)" },
-                    { path: "control_center.collapsed", label: "Start collapsed", type: "set",
-                      options: [{ key: "sound", label: "Sound" }, { key: "sound.apps", label: "Sound · apps" }, { key: "sound.output", label: "Sound · output" },
-                                { key: "sound.input", label: "Sound · input" }, { key: "wifi", label: "Wi-Fi" }, { key: "bluetooth", label: "Bluetooth" },
-                                { key: "displays", label: "Displays" }, { key: "quick", label: "Quick settings" }] },
+                    { path: "control_center.collapsed", label: "Sound parts collapsed at first", type: "set",
+                      options: [{ key: "sound.now_playing", label: "Now playing" }, { key: "sound.apps", label: "Applications" },
+                                { key: "sound.output", label: "Output" }, { key: "sound.input", label: "Input" }],
+                      help: "Afterwards they stay as you left them" },
                 ]
             },
             {
@@ -384,7 +389,7 @@ var pages = [
                     { path: "control_center.height", label: "Maximum height", type: "number", min: 300, max: 2000, step: 10, unit: "px", nullable: true, nullLabel: "fit" },
                     { path: "control_center.scale", label: "Size of everything inside", type: "slider", min: 0.8, max: 1.5, step: 0.02, percent: true, help: "Text, rows and boxes, in the control center and the single panels" },
                     { path: "control_center.panel_width", label: "Single panels width", type: "slider", min: 280, max: 640, step: 10, unit: "px", help: "Wi-Fi / Bluetooth / sound / battery panels (bar status split)" },
-                    { path: "control_center.split", label: "Left column share", type: "slider", min: 0.2, max: 0.8, step: 0.05, percent: true, help: "How much of the width the left column takes" },
+                    { path: "control_center.split", label: "Levels share", type: "slider", min: 0.2, max: 0.8, step: 0.05, percent: true, help: "How much of the width the levels take beside quick settings" },
                     { path: "control_center.slider_height", label: "Volume / brightness sliders", type: "slider", min: 28, max: 72, step: 2, unit: "px" },
                     { path: "control_center.header_height", label: "Section headers", type: "slider", min: 28, max: 72, step: 2, unit: "px", help: "Also the height of a collapsed section" },
                     { path: "control_center.subheader_height", label: "Sub-section headers", type: "slider", min: 24, max: 60, step: 2, unit: "px" },
@@ -425,7 +430,8 @@ var pages = [
                 title: "Wi-Fi and Bluetooth",
                 fields: [
                     { path: "control_center.max_networks", label: "Networks listed", type: "number", min: 1, max: 30, step: 1 },
-                    { path: "control_center.max_devices", label: "Bluetooth devices listed", type: "number", min: 1, max: 30, step: 1 }
+                    { path: "control_center.max_devices", label: "Bluetooth devices listed", type: "number", min: 1, max: 30, step: 1 },
+                    { path: "control_center.max_clips", label: "Clipboard entries listed", type: "number", min: 1, max: 50, step: 1 }
                 ]
             }
         ]

@@ -26,6 +26,7 @@ Section {
 
     Text {
         visible: !BluetoothState.enabled || BluetoothState.sorted.length === 0
+        Layout.columnSpan: root.columns
         Layout.margins: 8
         text: !BluetoothState.enabled ? "Bluetooth is off" : BluetoothState.discovering ? "Searching…" : "No devices"
         color: Theme.textFaint
@@ -38,6 +39,7 @@ Section {
         delegate: ListRow {
             id: dev
             required property var modelData
+            Layout.preferredWidth: 1
             icon: BluetoothState.deviceIcon(modelData)
             selected: modelData.connected
             title: modelData.name

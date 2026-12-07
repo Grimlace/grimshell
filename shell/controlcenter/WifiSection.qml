@@ -30,6 +30,7 @@ Section {
 
     ListRow {
         visible: Network.wired
+        Layout.columnSpan: root.columns
         icon: "lan"
         selected: true
         title: Network.wiredDevice?.name ?? "Wired"
@@ -39,6 +40,7 @@ Section {
 
     Text {
         visible: Network.wifiAvailable && !Network.wifiEnabled
+        Layout.columnSpan: root.columns
         Layout.margins: 8
         text: "Wi-Fi is off"
         color: Theme.textFaint
@@ -53,6 +55,8 @@ Section {
             required property var modelData
             readonly property real strength: Network.strength(modelData)
             Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            Layout.alignment: Qt.AlignTop
             spacing: 2
 
             ListRow {
