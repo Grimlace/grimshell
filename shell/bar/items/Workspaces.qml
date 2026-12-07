@@ -35,7 +35,7 @@ BarButton {
     // bar so they follow matugen / any palette
     readonly property color dotColor: Qt.tint(Theme.barBase, Qt.alpha(Theme.primary, 0.42))
     readonly property color dotHoverColor: Qt.tint(Theme.barBase, Qt.alpha(Theme.primary, 0.65))
-    readonly property color emptyColor: Qt.tint(Theme.barBase, Qt.alpha(Theme.primary, 0.3))
+    readonly property color emptyColor: Qt.tint(Theme.barBase, Qt.alpha(Theme.primary, 0.22))
 
     // the active pill is one indicator that slides between workspaces: the
     // leading edge runs ahead and the trailing one catches up, so it
@@ -128,9 +128,8 @@ BarButton {
                     height: root.dot
                     radius: height / 2
                     // the active one is drawn by the sliding indicator
-                    color: slot.urgent ? Theme.error : slot.active ? "transparent" : !slot.occupied ? (dotHover.hovered ? root.emptyColor : "transparent") : dotHover.hovered ? root.dotHoverColor : root.dotColor
-                    border.width: slot.occupied || slot.active || slot.urgent ? 0 : 1.5
-                    border.color: root.emptyColor
+                    color: slot.urgent ? Theme.error : slot.active ? "transparent" : !slot.occupied ? (dotHover.hovered ? root.dotColor : root.emptyColor) : dotHover.hovered ? root.dotHoverColor : root.dotColor
+                    border.width: 0
                     Behavior on color {
                         ColorAnimation {
                             duration: Theme.durFast
