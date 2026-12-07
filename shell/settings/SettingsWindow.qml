@@ -26,6 +26,27 @@ FloatingWindow {
     readonly property var page: Schema.pages.find(p => p.id === Settings.page) ?? Schema.pages[0]
     readonly property var results: Schema.search(search.text)
     readonly property bool searching: search.text.trim() !== ""
+    // wide window (e.g. fullscreen): sections in two columns
+    readonly property bool twoColumns: body.width >= 1280
+    readonly property var visibleSections: page.sections.filter(s => Schema.visible(s.when, p => Settings.value(p)))
+    readonly property var sectionColumns: {
+        const secs = visibleSections;
+        if (!twoColumns || secs.length < 2)
+            return [secs];
+        // keep the order; cut where the left column holds about half the rows
+        const w = secs.map(s => s.fields.filter(f => Schema.visible(f.when, p => Settings.value(p))).length + 2);
+        const total = w.reduce((a, b) => a + b, 0);
+        let acc = 0, cut = 1, best = Infinity;
+        for (let i = 0; i < secs.length - 1; i++) {
+            acc += w[i];
+            const d = Math.abs(total / 2 - acc);
+            if (d < best) {
+                best = d;
+                cut = i + 1;
+            }
+        }
+        return [secs.slice(0, cut), secs.slice(cut)];
+    }
 
     Item {
         anchors.fill: parent
@@ -111,9 +132,9 @@ FloatingWindow {
 
             ColumnLayout {
                 id: content
-                x: 32
+                x: Math.max(32, Math.round((body.width - width) / 2))
                 y: 24
-                width: Math.min(body.width - 64, 820)
+                width: win.twoColumns ? Math.min(body.width - 64, 1760) : Math.min(body.width - 64, 860)
                 spacing: 22
 
                 Text {
@@ -176,43 +197,26 @@ FloatingWindow {
                     font.pixelSize: Theme.fontSize
                 }
 
-                // the page's sections
-                Repeater {
-                    model: win.searching ? [] : win.page.sections.filter(s => Schema.visible(s.when, p => Settings.value(p)))
-                    delegate: ColumnLayout {
-                        id: sec
-                        required property var modelData
-                        Layout.fillWidth: true
-                        spacing: 8
-                        Text {
-                            Layout.leftMargin: 4
-                            text: sec.modelData.title.toUpperCase()
-                            color: Theme.textMuted
-                            font.family: Theme.fontMono
-                            font.pixelSize: Theme.fontSizeTiny + 1
-                            font.weight: Font.DemiBold
-                            font.letterSpacing: 1
-                        }
-                        Card {
+                // the page's sections: one column, or two side by side when the
+                // window is wide (split where the fields balance)
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 22
+                    visible: !win.searching
+                    Repeater {
+                        model: win.sectionColumns
+                        delegate: ColumnLayout {
+                            required property var modelData
                             Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            Layout.alignment: Qt.AlignTop
+                            spacing: 22
                             Repeater {
-                                model: sec.modelData.fields.filter(f => Schema.visible(f.when, p => Settings.value(p)))
-                                delegate: ColumnLayout {
+                                model: modelData
+                                delegate: SectionBox {
                                     required property var modelData
-                                    required property int index
                                     Layout.fillWidth: true
-                                    spacing: 0
-                                    Rectangle {
-                                        Layout.fillWidth: true
-                                        Layout.leftMargin: 16
-                                        implicitHeight: 1
-                                        visible: index > 0
-                                        color: Theme.line
-                                    }
-                                    FieldRow {
-                                        Layout.fillWidth: true
-                                        field: modelData
-                                    }
+                                    section: modelData
                                 }
                             }
                         }
@@ -225,6 +229,44 @@ FloatingWindow {
                     active: !win.searching && win.page.id === "about"
                     visible: active
                     sourceComponent: About {}
+                }
+            }
+        }
+    }
+
+    component SectionBox: ColumnLayout {
+        id: sec
+        property var section: ({ title: "", fields: [] })
+        spacing: 8
+        Text {
+            Layout.leftMargin: 4
+            text: sec.section.title.toUpperCase()
+            color: Theme.textMuted
+            font.family: Theme.fontMono
+            font.pixelSize: Theme.fontSizeTiny + 1
+            font.weight: Font.DemiBold
+            font.letterSpacing: 1
+        }
+        Card {
+            Layout.fillWidth: true
+            Repeater {
+                model: sec.section.fields.filter(f => Schema.visible(f.when, p => Settings.value(p)))
+                delegate: ColumnLayout {
+                    required property var modelData
+                    required property int index
+                    Layout.fillWidth: true
+                    spacing: 0
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 16
+                        implicitHeight: 1
+                        visible: index > 0
+                        color: Theme.line
+                    }
+                    FieldRow {
+                        Layout.fillWidth: true
+                        field: modelData
+                    }
                 }
             }
         }
