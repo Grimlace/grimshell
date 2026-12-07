@@ -97,9 +97,25 @@ Section {
             // inline password prompt, lined up with the network name (row
             // padding 8 + icon 18 + gap 10) and the row's right edge
             Item {
-                visible: root.askingFor === net.modelData.name
+                // grows / fades in and out, so moving from one network's
+                // prompt to another's slides instead of jumping
+                readonly property bool open: root.askingFor === net.modelData.name
+                visible: implicitHeight > 0.5
                 Layout.fillWidth: true
-                implicitHeight: 40
+                implicitHeight: open ? 40 : 0
+                opacity: open ? 1 : 0
+                clip: true
+                Behavior on implicitHeight {
+                    NumberAnimation {
+                        duration: Theme.durNormal
+                        easing.type: Theme.easing
+                    }
+                }
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Theme.durNormal
+                    }
+                }
 
                 QQC.TextField {
                     id: pw
@@ -123,7 +139,9 @@ Section {
                         border.width: 1
                         border.color: pw.activeFocus ? Theme.accentLine : Theme.frameStrong
                     }
-                    onVisibleChanged: if (visible)
+                    // focus when its row opens (also if it reopens mid-animation)
+                    readonly property bool want: parent.open
+                    onWantChanged: if (want)
                         forceActiveFocus()
                     onAccepted: {
                         Network.connect(net.modelData, text);
@@ -145,9 +163,25 @@ Section {
 
             // "disconnect?" — clicking the connected network asks first
             Item {
-                visible: root.confirmFor === net.modelData.name
+                // grows / fades in and out, so moving from one network's
+                // prompt to another's slides instead of jumping
+                readonly property bool open: root.confirmFor === net.modelData.name
+                visible: implicitHeight > 0.5
                 Layout.fillWidth: true
-                implicitHeight: 40
+                implicitHeight: open ? 40 : 0
+                opacity: open ? 1 : 0
+                clip: true
+                Behavior on implicitHeight {
+                    NumberAnimation {
+                        duration: Theme.durNormal
+                        easing.type: Theme.easing
+                    }
+                }
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Theme.durNormal
+                    }
+                }
 
                 Text {
                     x: 36
