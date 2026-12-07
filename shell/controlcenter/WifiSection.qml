@@ -6,11 +6,14 @@ import qs.theme
 import qs.components
 
 // Wi-Fi: on/off in the header, networks below. Click: connect (asks for a
-// password inline when needed) / disconnect; right click: forget.
+// password inline when needed) / disconnect (asks first); right click: forget.
+// The QR button on a saved network shows a code to join it from a phone.
 Section {
     id: root
 
     property string askingFor: "" // network name waiting for a password
+    property string confirmFor: "" // connected network waiting for "disconnect?"
+    property string sharing: "" // network whose QR code shows
 
     title: "Wi-Fi"
     summary: Network.summary
@@ -53,6 +56,7 @@ Section {
             spacing: 2
 
             ListRow {
+                id: netRow
                 icon: Network.signalIcon(net.strength)
                 selected: net.modelData.connected
                 title: net.modelData.name
@@ -61,12 +65,25 @@ Section {
                 onClicked: b => {
                     if (b === "right" && net.modelData.known)
                         net.modelData.forget();
-                    else if (net.modelData.connected)
-                        net.modelData.disconnect();
-                    else if (Network.needsPassword(net.modelData))
+                    else if (net.modelData.connected) {
+                        root.askingFor = "";
+                        root.confirmFor = root.confirmFor === net.modelData.name ? "" : net.modelData.name;
+                    } else if (Network.needsPassword(net.modelData)) {
+                        root.confirmFor = "";
                         root.askingFor = root.askingFor === net.modelData.name ? "" : net.modelData.name;
+                    }
                     else
                         Network.connect(net.modelData);
+                }
+                IconButton {
+                    visible: net.modelData.known
+                    framed: false
+                    size: 22
+                    iconSize: 15
+                    icon: "qr_code_2"
+                    tooltip: "Share with a QR code"
+                    anchors.verticalCenter: parent.verticalCenter
+                    onClicked: root.sharing = root.sharing === net.modelData.name ? "" : net.modelData.name
                 }
                 MaterialIcon {
                     visible: Network.secured(net.modelData)
@@ -77,18 +94,19 @@ Section {
                 }
             }
 
-            // inline password prompt
-            RowLayout {
+            // inline password prompt, lined up with the network name (row
+            // padding 8 + icon 18 + gap 10) and the row's right edge
+            Item {
                 visible: root.askingFor === net.modelData.name
                 Layout.fillWidth: true
-                Layout.leftMargin: 36
-                Layout.rightMargin: 8
-                Layout.bottomMargin: 6
-                spacing: 6
+                implicitHeight: 40
 
                 QQC.TextField {
                     id: pw
-                    Layout.fillWidth: true
+                    x: 36
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - x - go.width - 8 - 6
+                    height: 32
                     echoMode: TextInput.Password
                     placeholderText: "Password"
                     placeholderTextColor: Theme.textFaint
@@ -97,8 +115,9 @@ Section {
                     font.pixelSize: Theme.fontSizeSmall
                     selectionColor: Theme.accentSoft
                     leftPadding: 10
+                    rightPadding: 10
+                    verticalAlignment: TextInput.AlignVCenter
                     background: Rectangle {
-                        implicitHeight: 30
                         radius: Theme.radiusSm
                         color: Theme.surface
                         border.width: 1
@@ -114,11 +133,95 @@ Section {
                     Keys.onEscapePressed: root.askingFor = ""
                 }
                 IconButton {
-                    size: 30
+                    id: go
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    size: 32
                     icon: "arrow_forward"
                     onClicked: pw.accepted()
                 }
             }
+
+            // "disconnect?" — clicking the connected network asks first
+            Item {
+                visible: root.confirmFor === net.modelData.name
+                Layout.fillWidth: true
+                implicitHeight: 40
+
+                Text {
+                    x: 36
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - x - buttons.width - 16
+                    text: "Disconnect from this network?"
+                    elide: Text.ElideRight
+                    color: Theme.textDim
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.fontSizeSmall
+                }
+                Row {
+                    id: buttons
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 6
+                    ChoiceButton {
+                        label: "No"
+                        onClicked: root.confirmFor = ""
+                    }
+                    ChoiceButton {
+                        label: "Disconnect"
+                        danger: true
+                        onClicked: {
+                            root.confirmFor = "";
+                            net.modelData.disconnect();
+                        }
+                    }
+                }
+            }
+
+            // QR code to share it (a Loader, so hiding it deletes the image)
+            Loader {
+                active: root.sharing === net.modelData.name
+                visible: active
+                Layout.fillWidth: true
+                Layout.leftMargin: 36
+                Layout.rightMargin: 8
+                Layout.bottomMargin: 8
+                sourceComponent: WifiShare {
+                    ssid: net.modelData.name
+                    secured: Network.secured(net.modelData)
+                    onCloseRequested: root.sharing = ""
+                }
+            }
+        }
+    }
+
+    component ChoiceButton: Rectangle {
+        id: cb
+        property string label
+        property bool danger: false
+        signal clicked
+        implicitWidth: cbText.implicitWidth + 22
+        implicitHeight: 28
+        radius: Theme.radiusSm
+        color: cbMouse.pressed ? Theme.pressed : cbMouse.containsMouse ? (danger ? Qt.alpha(Theme.error, 0.22) : Theme.hover) : (danger ? Qt.alpha(Theme.error, 0.14) : "transparent")
+        border.width: 1
+        border.color: danger ? Qt.alpha(Theme.error, 0.5) : Theme.frameStrong
+        Text {
+            id: cbText
+            anchors.centerIn: parent
+            text: cb.label
+            color: cb.danger ? Theme.error : Theme.text
+            font.family: Theme.fontUi
+            font.pixelSize: Theme.fontSizeSmall
+        }
+        MouseArea {
+            id: cbMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: cb.clicked()
         }
     }
 }
