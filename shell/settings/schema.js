@@ -360,8 +360,18 @@ var pages = [
                       options: [{ key: "sound", label: "Sound" }, { key: "sound.apps", label: "Sound · apps" }, { key: "sound.output", label: "Sound · output" },
                                 { key: "sound.input", label: "Sound · input" }, { key: "wifi", label: "Wi-Fi" }, { key: "bluetooth", label: "Bluetooth" },
                                 { key: "displays", label: "Displays" }, { key: "quick", label: "Quick settings" }] },
+                ]
+            },
+            {
+                title: "Sizes",
+                fields: [
                     { path: "control_center.width", label: "Width", type: "slider", min: 400, max: 1400, step: 10, unit: "px" },
-                    { path: "control_center.height", label: "Maximum height", type: "number", min: 300, max: 2000, step: 10, unit: "px", nullable: true, nullLabel: "fit" }
+                    { path: "control_center.height", label: "Maximum height", type: "number", min: 300, max: 2000, step: 10, unit: "px", nullable: true, nullLabel: "fit" },
+                    { path: "control_center.split", label: "Left column share", type: "slider", min: 0.2, max: 0.8, step: 0.05, percent: true, help: "How much of the width the left column takes" },
+                    { path: "control_center.slider_height", label: "Volume / brightness sliders", type: "slider", min: 28, max: 72, step: 2, unit: "px" },
+                    { path: "control_center.header_height", label: "Section headers", type: "slider", min: 28, max: 72, step: 2, unit: "px", help: "Also the height of a collapsed section" },
+                    { path: "control_center.subheader_height", label: "Sub-section headers", type: "slider", min: 24, max: 60, step: 2, unit: "px" },
+                    { path: "control_center.spacing", label: "Space between sections", type: "slider", min: 0, max: 24, step: 1, unit: "px" }
                 ]
             }
         ]
@@ -373,7 +383,7 @@ var pages = [
                 title: "Volume",
                 fields: [
                     { path: "audio.max_volume", label: "Maximum volume", type: "slider", min: 1, max: 1.5, step: 0.05, percent: true, help: "Above 100% boosts" },
-                    { path: "audio.step", label: "Scroll / key step", type: "slider", min: 0.01, max: 0.2, step: 0.01, percent: true },
+                    { path: "audio.step", label: "Volume keys / scroll step", type: "slider", min: 0.01, max: 0.2, step: 0.01, percent: true },
                     { path: "control_center.sound", label: "Sound section shows", type: "order",
                       options: [{ key: "now_playing", label: "Now playing" }, { key: "apps", label: "Apps" }, { key: "output", label: "Output" }, { key: "input", label: "Input" }] }
                 ]
@@ -407,7 +417,7 @@ var pages = [
             {
                 title: "Brightness",
                 fields: [
-                    { path: "brightness.step", label: "Key / scroll step", type: "slider", min: 0.01, max: 0.2, step: 0.01, percent: true },
+                    { path: "brightness.step", label: "Brightness keys / scroll step", type: "slider", min: 0.01, max: 0.2, step: 0.01, percent: true },
                     { path: "brightness.min", label: "Lowest", type: "slider", min: 0, max: 0.2, step: 0.01, percent: true, help: "Keeps the screen from going fully dark" },
                     { path: "brightness.device", label: "Device", type: "text", mono: true, placeholder: "first backlight", help: "A brightnessctl device name" }
                 ]

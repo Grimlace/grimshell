@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import qs.services
 import qs.theme
 
 // Collapsible titled frame (Genera-style header: mono, uppercase, dim).
@@ -34,7 +35,8 @@ Item {
     Item {
         id: header
         width: parent.width
-        height: root.nested ? 30 : 36
+        // control_center.header_height / subheader_height
+        height: root.nested ? (Config.data.control_center?.subheader_height ?? 34) : (Config.data.control_center?.header_height ?? 46)
 
         Rectangle {
             anchors.fill: parent

@@ -165,6 +165,12 @@ return {
     collapsed = { "displays", "sound.output", "sound.input" }, -- initially collapsed
     max_networks = 6,
     max_devices = 8,
+    -- sizes
+    split = 0.5,           -- the left column's share of the width
+    slider_height = 40,    -- volume / brightness sliders
+    header_height = 46,    -- section headers (= a collapsed section's height)
+    subheader_height = 34, -- sound's sub-sections
+    spacing = 8,           -- between sections
   },
 
   notifications = {

@@ -21,6 +21,8 @@ PanelWindow {
     screen: modelData
 
     readonly property var cfg: Config.data.control_center ?? ({})
+    // the left column's share of the width (control_center.split)
+    readonly property real split: Math.max(0.2, Math.min(0.8, cfg.split ?? 0.5))
     readonly property bool wanted: Shell.isOpen("controlcenter", modelData)
     readonly property real gap: Config.bar.margin + 8
 
@@ -125,7 +127,8 @@ PanelWindow {
 
                     HeroSlider {
                         Layout.fillWidth: true
-                        Layout.preferredWidth: 1
+                        Layout.preferredWidth: win.split
+                        implicitHeight: win.cfg.slider_height ?? 40
                         icon: Audio.icon
                         label: "Volume"
                         value: Audio.volume / Math.max(1, Audio.maxVolume)
@@ -138,7 +141,8 @@ PanelWindow {
                     }
                     HeroSlider {
                         Layout.fillWidth: true
-                        Layout.preferredWidth: 1
+                        Layout.preferredWidth: 1 - win.split
+                        implicitHeight: win.cfg.slider_height ?? 40
                         visible: Brightness.available
                         icon: Brightness.icon
                         label: "Brightness"
@@ -154,7 +158,7 @@ PanelWindow {
                     color: Theme.line
                 }
 
-                // two equal columns, aligned under the slider gap
+                // two columns (control_center.split = the left one's share)
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -163,18 +167,13 @@ PanelWindow {
                     SectionColumn {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        Layout.preferredWidth: 1
+                        Layout.preferredWidth: win.split
                         sections: win.cfg.left ?? ["sound"]
-                    }
-                    Rectangle {
-                        Layout.fillHeight: true
-                        implicitWidth: 1
-                        color: Theme.line
                     }
                     SectionColumn {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        Layout.preferredWidth: 1
+                        Layout.preferredWidth: 1 - win.split
                         sections: win.cfg.right ?? ["wifi", "bluetooth", "displays", "quick"]
                     }
                 }
@@ -200,7 +199,7 @@ PanelWindow {
                 x: 12
                 y: 8
                 width: flick.width - 24
-                spacing: 8
+                spacing: win.cfg.spacing ?? 8
 
                 Repeater {
                     model: col.sections
