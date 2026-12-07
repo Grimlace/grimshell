@@ -157,10 +157,11 @@ Singleton {
     readonly property color glass: token("glass", Qt.alpha(barBase, barOpacity))        // bar
     readonly property color popup: token("popup", Qt.alpha(backgroundAlt, panelOpacity))        // panels, menus
     readonly property color card: token("card", Qt.alpha(surface, cardOpacity))  // grouped blocks inside panels
-    // control center sections: a step up from the panel, faintly tinted with
-    // the accent so each block reads as its own thing on any palette
-    readonly property color section: token("section", Qt.alpha(Qt.tint(surfaceHigh, Qt.alpha(primary, dark ? 0.07 : 0.05)), Math.min(1, cardOpacity + 0.25)))
-    readonly property color sectionBorder: token("sectionBorder", Qt.alpha(Qt.tint(resolve("outlineVariant"), Qt.alpha(primary, 0.15)), 0.55 * borderStrength))
+    // control center sections: a small step up from the panel (part of the way
+    // to the surface colour, faintly tinted with the accent), so blocks read
+    // as their own without jumping out, whatever the palette's spacing
+    readonly property color section: token("section", Qt.alpha(Qt.tint(Qt.tint(backgroundAlt, Qt.alpha(surfaceHigh, 0.4)), Qt.alpha(primary, 0.04)), Math.min(1, panelOpacity)))
+    readonly property color sectionBorder: token("sectionBorder", Qt.alpha(Qt.tint(resolve("outlineVariant"), Qt.alpha(primary, 0.12)), 0.4 * borderStrength))
     readonly property color island: token("island", Qt.alpha(surface, islandOpacity))           // bar item capsules
     readonly property color islandHover: token("islandHover", Qt.alpha(surfaceHigh, Math.min(1, islandOpacity + 0.1)))
     // Lines

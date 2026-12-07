@@ -373,7 +373,7 @@ var pages = [
                       help: "The rest start collapsed every time" },
                     { path: "control_center.quick", label: "Quick settings", type: "order",
                       options: [{ key: "dnd", label: "Do not disturb" }, { key: "awake", label: "Stay awake" }, { key: "airplane", label: "Airplane" },
-                                { key: "mic", label: "Mic mute" }, { key: "dark", label: "Dark mode" }, { key: "profile", label: "Power profile" }] },
+                                { key: "mic", label: "Mic mute" }, { key: "dark", label: "Dark / light" }, { key: "profile", label: "Power profile" }] },
                     { path: "control_center.power_profile", label: "Power profile switch", type: "toggle",
                       help: "Saver / Balanced / Performance above the quick settings (needs power-profiles-daemon)" },
                     { path: "control_center.collapsed", label: "Sound parts collapsed at first", type: "set",

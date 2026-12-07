@@ -73,7 +73,6 @@ Section {
             delegate: QuickTile {
                 id: tile
                 required property string modelData
-                required property int index
                 readonly property var spec: ({
                         dnd: {
                             icon: "do_not_disturb_on",
@@ -106,18 +105,16 @@ Section {
                             tip: "Mute the microphone"
                         },
                         dark: {
-                            icon: "dark_mode",
-                            label: "Dark",
-                            on: Theme.dark,
-                            tip: "Dark theme (also sets the system scheme)"
+                            icon: Theme.dark ? "dark_mode" : "light_mode",
+                            label: Theme.dark ? "Dark" : "Light",
+                            on: false,
+                            tip: Theme.dark ? "Switch to light (also sets the system scheme)" : "Switch to dark (also sets the system scheme)"
                         }
                     })[modelData] ?? null
 
                 visible: spec !== null
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
-                // the last one stretches over a short last row
-                Layout.columnSpan: index === root.tiles.length - 1 ? root.cols - (index % root.cols) : 1
                 icon: spec?.icon ?? ""
                 label: spec?.label ?? modelData
                 on: spec?.on ?? false

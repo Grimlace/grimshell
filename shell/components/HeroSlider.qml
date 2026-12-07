@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Effects
 import qs.theme
 
-// Big slider (control center): the whole capsule is the track, the fill ends
-// in an accent edge. Drag / click sets, wheel steps, middle click → middleClicked.
+// Big slider (control center): the whole capsule is the track, filled in
+// one flat accent colour. Drag / click sets, wheel steps, middle click → middleClicked.
 Item {
     id: root
 
@@ -49,29 +49,13 @@ Item {
             width: Math.max(0, Math.min(1, root.value)) * parent.width
             height: parent.height
             visible: width > 0
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop {
-                    position: 0
-                    color: Qt.alpha(Theme.primary, root.muted ? 0.04 : 0.1)
-                }
-                GradientStop {
-                    position: 1
-                    color: Qt.alpha(Theme.primary, root.muted ? 0.08 : 0.26)
-                }
-            }
+            color: root.muted ? Qt.alpha(Theme.textFaint, 0.18) : Qt.alpha(Theme.primary, 0.3)
             Behavior on width {
                 enabled: !mouse.pressed
                 NumberAnimation {
                     duration: Theme.durFast
                     easing.type: Theme.easing
                 }
-            }
-            Rectangle {
-                anchors.right: parent.right
-                width: 2
-                height: parent.height
-                color: root.muted ? Theme.textFaint : Theme.primary
             }
         }
     }
