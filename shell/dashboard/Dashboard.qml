@@ -9,7 +9,7 @@ import qs.components
 // Dashboard: opens from the clock, centred under the bar. A tab line
 // (Calendar · Clock · Media · Wallpapers) over sliding pages.
 // ←/→ switch tab (when nothing else wants the keys), Esc closes.
-// Lua: dashboard = { tabs = { … }, width = 780, height = 500 }
+// Lua: dashboard = { tabs = { … }, width = 860, height = 580 }
 PanelWindow {
     id: win
 
@@ -78,8 +78,8 @@ PanelWindow {
     Surface {
         id: card
 
-        width: Math.min(win.cfg.width ?? 780, win.width - win.gap * 2)
-        height: Math.min(win.cfg.height ?? 500, win.height - win.gap * 2)
+        width: Math.min(win.cfg.width ?? 860, win.width - win.gap * 2)
+        height: Math.min(win.cfg.height ?? 580, win.height - win.gap * 2)
         anchors.horizontalCenter: parent.horizontalCenter
         y: win.gap + (win.wanted ? 0 : -24)
         opacity: win.wanted ? 1 : 0

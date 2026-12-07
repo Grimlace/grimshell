@@ -6,8 +6,8 @@ import qs.theme
 import qs.components
 import "../lib/strftime.js" as Strftime
 
-// Calendar tab: big clock + upcoming events on the left, month grid on the
-// right. Click a day to see its events; "New event" adds one (.ics file).
+// Calendar tab: weather, upcoming events and now playing on the left; the
+// clock centred over a large month grid on the right. Click a day to see its events; "New event" adds one (.ics file).
 // Event rows: left click edits, right click deletes (events from other
 // calendar files are read-only).
 Item {
@@ -28,38 +28,12 @@ Item {
         anchors.bottomMargin: 8
         spacing: 0
 
-        Row {
-            spacing: 2
-            Text {
-                text: Qt.formatTime(ClockTools.now, "HH:mm")
-                color: Theme.text
-                font.family: Theme.fontClock
-                font.pixelSize: 52
-                font.weight: Font.Medium
-                font.features: ({ "tnum": 1 })
-            }
-            Text {
-                anchors.baseline: parent.children[0].baseline
-                text: Qt.formatTime(ClockTools.now, ":ss")
-                color: Theme.textFaint
-                font.family: Theme.fontClock
-                font.pixelSize: 22
-                font.features: ({ "tnum": 1 })
-            }
-        }
-        Text {
-            text: Strftime.format("%A, %d %B %Y", ClockTools.now, Config.clock.locale ?? "")
-            color: Theme.textMuted
-            font.family: Theme.fontUi
-            font.pixelSize: Theme.fontSize
-        }
-
         // weather: now, then the next days (weather.enabled = false hides it)
         RowLayout {
             id: weatherRow
             visible: Weather.enabled && Weather.ready
             Layout.fillWidth: true
-            Layout.topMargin: 12
+            Layout.topMargin: 4
             spacing: 8
             Component.onCompleted: Weather.users++
             Component.onDestruction: Weather.users--
@@ -96,7 +70,7 @@ Item {
                     Layout.leftMargin: 4
                     Text {
                         Layout.alignment: Qt.AlignHCenter
-                        text: Strftime.format("%a", modelData.date, Config.clock.locale ?? "")
+                        text: Strftime.format("%a", modelData.date, ClockTools.locale)
                         color: Theme.textFaint
                         font.family: Theme.fontMono
                         font.pixelSize: Theme.fontSizeTiny + 0.5
@@ -119,9 +93,9 @@ Item {
         }
 
         Text {
-            Layout.topMargin: 20
+            Layout.topMargin: weatherRow.visible ? 20 : 4
             Layout.bottomMargin: 6
-            text: page.onToday ? "UPCOMING" : Strftime.format("%A %d %B", page.selected, Config.clock.locale ?? "").toUpperCase()
+            text: page.onToday ? "UPCOMING" : Strftime.format("%A %d %B", page.selected, ClockTools.locale).toUpperCase()
             color: Theme.textMuted
             font.family: Theme.fontMono
             font.pixelSize: Theme.fontSizeTiny + 0.5
@@ -263,17 +237,54 @@ Item {
         anchors.bottom: parent.bottom
         anchors.margins: 18
         anchors.bottomMargin: 8
-        width: 296
+        // the month takes most of the page
+        width: Math.max(320, Math.round(page.width * 0.58))
         spacing: 6
+
+        // clock, centred over the month
+        Row {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: 2
+            spacing: 2
+            Text {
+                id: hhmm
+                text: Qt.formatTime(ClockTools.now, "HH:mm")
+                color: Theme.text
+                font.family: Theme.fontClock
+                font.pixelSize: 56
+                font.weight: Font.Medium
+                font.features: ({
+                        "tnum": 1
+                    })
+            }
+            Text {
+                anchors.baseline: hhmm.baseline
+                text: Qt.formatTime(ClockTools.now, ":ss")
+                color: Theme.textFaint
+                font.family: Theme.fontClock
+                font.pixelSize: 22
+                font.features: ({
+                        "tnum": 1
+                    })
+            }
+        }
+        Text {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.bottomMargin: 10
+            text: Strftime.format("%A, %d %B %Y", ClockTools.now, ClockTools.locale)
+            color: Theme.textMuted
+            font.family: Theme.fontUi
+            font.pixelSize: Theme.fontSize
+        }
 
         RowLayout {
             Layout.fillWidth: true
             Text {
                 Layout.leftMargin: 6
-                text: Strftime.format("%B %Y", Calendar.view, Config.clock.locale ?? "")
+                text: Strftime.format("%B %Y", Calendar.view, ClockTools.locale)
                 color: Theme.text
                 font.family: Theme.fontUi
-                font.pixelSize: Theme.fontSize
+                font.pixelSize: Theme.fontSize + 2
                 font.weight: Font.DemiBold
             }
             Item {
@@ -306,95 +317,103 @@ Item {
                     text: Calendar.fmt(new Date(2024, 0, 7 + (index + Calendar.weekStart) % 7), "ddd").slice(0, 2)
                     color: Theme.textFaint
                     font.family: Theme.fontMono
-                    font.pixelSize: Theme.fontSizeTiny + 0.5
+                    font.pixelSize: Theme.fontSizeSmall
                 }
             }
         }
 
-        Grid {
-            id: month
+        // the grid fills the height that's left: 6 rows of days
+        Item {
+            id: monthArea
             Layout.fillWidth: true
-            columns: 7
-            readonly property date first: {
-                const v = Calendar.view;
-                const lead = (v.getDay() - Calendar.weekStart + 7) % 7;
-                return Calendar.addDays(v, -lead);
-            }
-            // which days have something (one pass over the loaded events)
-            readonly property var busy: {
-                const set = {};
-                for (const e of Calendar.events) {
-                    let d = Calendar.dayOf(e.start);
-                    const last = e.all_day ? Calendar.addDays(e.end, -1) : e.end;
-                    for (let i = 0; i < 62 && d <= last; i++, d = Calendar.addDays(d, 1))
-                        set[Calendar.iso(d)] = true;
-                }
-                return set;
-            }
-            Repeater {
-                model: 42
-                delegate: Item {
-                    id: cell
-                    required property int index
-                    readonly property date day: Calendar.addDays(month.first, index)
-                    readonly property bool inMonth: day.getMonth() === Calendar.view.getMonth()
-                    readonly property bool isToday: +day === +Calendar.today
-                    readonly property bool isSel: +day === +page.selected
-                    width: side.width / 7
-                    height: 34
+            Layout.fillHeight: true
+            Layout.minimumHeight: 6 * 34
+            readonly property real cellH: Math.max(34, Math.min(height / 6, 64))
+            readonly property real dot: Math.min(side.width / 7, cellH) - 6
 
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 30
-                        height: 30
-                        radius: 15
-                        color: cell.isSel ? Theme.primary : dayMouse.containsMouse ? Theme.hover : "transparent"
-                        border.width: cell.isToday && !cell.isSel ? 1 : 0
-                        border.color: Theme.accentLine
-                        Behavior on color {
-                            ColorAnimation {
-                                duration: Theme.durFast
+            Grid {
+                id: month
+                width: parent.width
+                columns: 7
+                readonly property date first: {
+                    const v = Calendar.view;
+                    const lead = (v.getDay() - Calendar.weekStart + 7) % 7;
+                    return Calendar.addDays(v, -lead);
+                }
+                // which days have something (one pass over the loaded events)
+                readonly property var busy: {
+                    const set = {};
+                    for (const e of Calendar.events) {
+                        let d = Calendar.dayOf(e.start);
+                        const last = e.all_day ? Calendar.addDays(e.end, -1) : e.end;
+                        for (let i = 0; i < 62 && d <= last; i++, d = Calendar.addDays(d, 1))
+                            set[Calendar.iso(d)] = true;
+                    }
+                    return set;
+                }
+                Repeater {
+                    model: 42
+                    delegate: Item {
+                        id: cell
+                        required property int index
+                        readonly property date day: Calendar.addDays(month.first, index)
+                        readonly property bool inMonth: day.getMonth() === Calendar.view.getMonth()
+                        readonly property bool isToday: +day === +Calendar.today
+                        readonly property bool isSel: +day === +page.selected
+                        width: side.width / 7
+                        height: monthArea.cellH
+
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: monthArea.dot
+                            height: monthArea.dot
+                            radius: width / 2
+                            color: cell.isSel ? Theme.primary : dayMouse.containsMouse ? Theme.hover : "transparent"
+                            border.width: cell.isToday && !cell.isSel ? 1 : 0
+                            border.color: Theme.accentLine
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: Theme.durFast
+                                }
                             }
                         }
-                    }
-                    Text {
-                        anchors.centerIn: parent
-                        anchors.verticalCenterOffset: -1
-                        text: cell.day.getDate()
-                        color: cell.isSel ? Theme.onPrimary : cell.inMonth ? Theme.text : Theme.textFaint
-                        font.family: Theme.fontUi
-                        font.pixelSize: Theme.fontSizeSmall
-                        font.weight: cell.isToday ? Font.DemiBold : Font.Normal
-                        font.features: ({ "tnum": 1 })
-                    }
-                    Rectangle {
-                        visible: month.busy[Calendar.iso(cell.day)] === true
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 4
-                        width: 4
-                        height: 4
-                        radius: 2
-                        color: cell.isSel ? Theme.onPrimary : Theme.primary
-                    }
-                    MouseArea {
-                        id: dayMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            page.selected = cell.day;
-                            if (!cell.inMonth)
-                                Calendar.view = new Date(cell.day.getFullYear(), cell.day.getMonth(), 1);
+                        Text {
+                            anchors.centerIn: parent
+                            anchors.verticalCenterOffset: -1
+                            text: cell.day.getDate()
+                            color: cell.isSel ? Theme.onPrimary : cell.inMonth ? Theme.text : Theme.textFaint
+                            font.family: Theme.fontUi
+                            font.pixelSize: Theme.fontSize + 2
+                            font.weight: cell.isToday ? Font.DemiBold : Font.Normal
+                            font.features: ({
+                                    "tnum": 1
+                                })
                         }
-                        onDoubleClicked: editor.create(cell.day)
+                        Rectangle {
+                            visible: month.busy[Calendar.iso(cell.day)] === true
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: Math.max(4, (monthArea.cellH - monthArea.dot) / 2 + 4)
+                            width: 5
+                            height: 5
+                            radius: 2.5
+                            color: cell.isSel ? Theme.onPrimary : Theme.primary
+                        }
+                        MouseArea {
+                            id: dayMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                page.selected = cell.day;
+                                if (!cell.inMonth)
+                                    Calendar.view = new Date(cell.day.getFullYear(), cell.day.getMonth(), 1);
+                            }
+                            onDoubleClicked: editor.create(cell.day)
+                        }
                     }
                 }
             }
-        }
-
-        Item {
-            Layout.fillHeight: true
         }
 
         ListRow {

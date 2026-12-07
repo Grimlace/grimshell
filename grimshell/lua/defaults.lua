@@ -125,8 +125,8 @@ return {
 
   dashboard = {                    -- opens from the clock
     tabs = { "calendar", "clock", "media", "wallpapers" },
-    width = 780,
-    height = 500,
+    width = 860,
+    height = 580,
     calendar_media = true,         -- now playing + its volume on the calendar tab
     clock = {
       zones = { "UTC", "America/New_York", "Europe/Madrid", "Asia/Tokyo" }, -- IANA names
