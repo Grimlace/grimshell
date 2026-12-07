@@ -23,7 +23,7 @@ Item {
     readonly property bool isSet: Settings.isSet(path)
     readonly property bool locked: Settings.isLocked(path)
     readonly property var opts: Schema.options(field, Settings.themes)
-    readonly property bool wide: ["order", "strings", "keys", "outputs", "baritems", "set", "font"].includes(field.type) || (field.type === "choice" && (opts.length > 4 || opts.some(o => String(o.label).length > 12)))
+    readonly property bool wide: ["order", "strings", "keys", "outputs", "baritems", "set", "font", "colorref", "argv"].includes(field.type) || (field.type === "choice" && (opts.length > 4 || opts.some(o => String(o.label).length > 12)))
 
     function set(v) {
         Settings.set(path, v);
@@ -121,6 +121,8 @@ Item {
             strings: stringsC,
             keys: keysC,
             outputs: outputsC,
+            colorref: colorrefC,
+            argv: argvC,
             baritems: barC
         })
 
@@ -525,6 +527,102 @@ Item {
                         value: cur[modelData.key] ?? ""
                         onCommitted: t => row.set(Object.assign({}, cur, { [modelData.key]: t.trim().slice(0, 1).toLowerCase() }))
                     }
+                }
+            }
+        }
+    }
+
+    // a command, typed like in a shell ("kitty hx {path}"); stored as an argv
+    // list. Empty = the default.
+    Component {
+        id: argvC
+        Input {
+            implicitWidth: 300
+            mono: true
+            function quote(a): string {
+                a = String(a);
+                return /[\s"']/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a;
+            }
+            function split(s: string): var {
+                const out = [];
+                const re = /"((?:[^"\\]|\\.)*)"|'([^']*)'|(\S+)/g;
+                let m;
+                while ((m = re.exec(s)) !== null)
+                    out.push(m[1] !== undefined ? m[1].replace(/\\"/g, '"') : m[2] !== undefined ? m[2] : m[3]);
+                return out;
+            }
+            value: Array.isArray(row.val) ? row.val.map(quote).join(" ") : (row.val && row.val !== "default" ? String(row.val) : "")
+            placeholder: row.field.placeholder ?? "default"
+            onCommitted: t => t.trim() === "" ? Settings.reset(row.path) : row.set(split(t.trim()))
+        }
+    }
+
+    // a theme role (follows the theme / matugen) or your own #hex
+    Component {
+        id: colorrefC
+        Flow {
+            id: refFlow
+            spacing: 6
+            readonly property string cur: row.val ?? ""
+            readonly property var roles: row.field.roles ?? ["primary", "secondary", "tertiary", "outline", "outlineVariant", "surfaceHigh", "text", "error", "warning", "success"]
+            Chip {
+                visible: row.field.nullable === true
+                text: row.field.nullLabel ?? "None"
+                check: true
+                on: refFlow.cur === ""
+                onClicked: Settings.reset(row.path)
+            }
+            Repeater {
+                model: refFlow.roles
+                delegate: Rectangle {
+                    id: sw
+                    required property string modelData
+                    readonly property bool sel: refFlow.cur === modelData
+                    width: 26
+                    height: 26
+                    radius: 13
+                    color: Theme.resolve(modelData)
+                    border.width: sel ? 2 : 1
+                    border.color: sel ? Theme.text : Theme.frame
+                    MaterialIcon {
+                        anchors.centerIn: parent
+                        visible: sw.sel
+                        icon: "check"
+                        size: 14
+                        color: Theme.background
+                    }
+                    MouseArea {
+                        id: swMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: row.set(sw.modelData)
+                    }
+                    Tooltip {
+                        target: sw
+                        text: sw.modelData
+                        show: swMouse.containsMouse
+                    }
+                }
+            }
+            Rectangle {
+                visible: refFlow.cur.startsWith("#")
+                width: 26
+                height: 26
+                radius: 13
+                color: refFlow.cur.startsWith("#") ? refFlow.cur : "transparent"
+                border.width: 2
+                border.color: Theme.text
+            }
+            Input {
+                implicitWidth: 110
+                mono: true
+                value: refFlow.cur.startsWith("#") ? refFlow.cur : ""
+                placeholder: "#rrggbb"
+                bad: text !== "" && !/^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(text)
+                onCommitted: t => {
+                    if (/^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(t.trim()))
+                        row.set(t.trim());
                 }
             }
         }

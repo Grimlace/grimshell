@@ -5,7 +5,8 @@
 //   number {min,max,step,unit,nullable,nullLabel} · text {placeholder,mono} ·
 //   strftime · font · color · path {folder} · order {options} (pick + order) ·
 //   set {options} (pick, fixed order) · strings {placeholder, numbers} ·
-//   keys {options} (one key per action) · outputs (a path per monitor) · baritems
+//   keys {options} (one key per action) · outputs (a path per monitor) ·
+//   colorref {roles, nullable} (a theme role or #hex) · baritems
 // Options: ["a", "b"] or [{ key, label }]. Paths are dotted config paths.
 
 // idle timeouts, minutes (0 = never)
@@ -51,7 +52,10 @@ var pages = [
                                 { key: "darkness", label: "Darkest" }, { key: "lightness", label: "Lightest" }, { key: "value", label: "Brightest" }] },
                     { path: "theme.matugen.color", label: "Seed colour", type: "color", placeholder: "from the image",
                       help: "A colour here wins over the image" },
-                    { path: "theme.matugen.image", label: "Image", type: "path", placeholder: "the current wallpaper" }
+                    { path: "theme.matugen.image", label: "Image", type: "path", placeholder: "the current wallpaper" },
+                    { path: "theme.matugen.semantic.warning", label: "Warning colour", type: "color", help: "Blended into the scheme" },
+                    { path: "theme.matugen.semantic.success", label: "Success colour", type: "color" },
+                    { path: "theme.matugen.semantic.info", label: "Info colour", type: "color" }
                 ]
             }
         ]
@@ -116,6 +120,57 @@ var pages = [
                 fields: [
                     { path: "theme.icon_font", label: "Icon font", type: "font" },
                     { path: "theme.icon_size", label: "Icon size", type: "slider", min: 10, max: 28, step: 1, unit: "px" }
+                ]
+            }
+        ]
+    },
+    {
+        id: "windows", label: "Windows", icon: "select_window",
+        sections: [
+            {
+                title: "Windows in niri",
+                fields: [
+                    { path: "niri.enabled", label: "Style niri's windows", type: "toggle",
+                      help: "Writes ~/.config/niri/grimshell.kdl. Add include \"grimshell.kdl\" at the end of your niri config" },
+                    { path: "niri.gaps", label: "Space between windows", type: "number", min: 0, max: 64, step: 1, unit: "px", nullable: true, nullLabel: "niri", when: "niri.enabled=true" },
+                    { path: "niri.radius", label: "Corner radius", type: "number", min: 0, max: 40, step: 1, unit: "px", nullable: true, nullLabel: "niri", when: "niri.enabled=true" },
+                    { path: "niri.file", label: "File", type: "path", placeholder: "~/.config/niri/grimshell.kdl", when: "niri.enabled=true" }
+                ]
+            },
+            {
+                title: "Border",
+                when: "niri.enabled=true",
+                fields: [
+                    { path: "niri.border.enabled", label: "Border", type: "toggle", help: "Colours follow the theme, matugen included" },
+                    { path: "niri.border.width", label: "Width", type: "slider", min: 1, max: 12, step: 1, unit: "px", when: "niri.border.enabled=true" },
+                    { path: "niri.border.active", label: "Focused window", type: "colorref", when: "niri.border.enabled=true" },
+                    { path: "niri.border.gradient", label: "Fade into", type: "colorref", nullable: true, nullLabel: "No gradient", when: "niri.border.enabled=true" },
+                    { path: "niri.border.angle", label: "Gradient angle", type: "slider", min: 0, max: 360, step: 15, unit: "°", when: "niri.border.enabled=true" },
+                    { path: "niri.border.inactive", label: "Other windows", type: "colorref", when: "niri.border.enabled=true" },
+                    { path: "niri.border.urgent", label: "Wants attention", type: "colorref", when: "niri.border.enabled=true" }
+                ]
+            },
+            {
+                title: "Focus ring",
+                when: "niri.enabled=true",
+                fields: [
+                    { path: "niri.focus_ring.enabled", label: "Focus ring", type: "toggle", help: "Drawn outside the border; most people use one or the other" },
+                    { path: "niri.focus_ring.width", label: "Width", type: "slider", min: 1, max: 12, step: 1, unit: "px", when: "niri.focus_ring.enabled=true" },
+                    { path: "niri.focus_ring.active", label: "Focused window", type: "colorref", when: "niri.focus_ring.enabled=true" },
+                    { path: "niri.focus_ring.inactive", label: "Other windows", type: "colorref", when: "niri.focus_ring.enabled=true" },
+                    { path: "niri.focus_ring.urgent", label: "Wants attention", type: "colorref", when: "niri.focus_ring.enabled=true" }
+                ]
+            },
+            {
+                title: "Shadow",
+                when: "niri.enabled=true",
+                fields: [
+                    { path: "niri.shadow.enabled", label: "Shadow", type: "toggle" },
+                    { path: "niri.shadow.color", label: "Colour", type: "colorref", roles: ["shadow", "backgroundDeep", "primary", "outline"], when: "niri.shadow.enabled=true" },
+                    { path: "niri.shadow.opacity", label: "Strength", type: "slider", min: 0, max: 1, step: 0.01, percent: true, when: "niri.shadow.enabled=true" },
+                    { path: "niri.shadow.softness", label: "Softness", type: "slider", min: 0, max: 100, step: 1, unit: "px", when: "niri.shadow.enabled=true" },
+                    { path: "niri.shadow.spread", label: "Spread", type: "slider", min: 0, max: 40, step: 1, unit: "px", when: "niri.shadow.enabled=true" },
+                    { path: "niri.shadow.offset", label: "Drop", type: "slider", min: 0, max: 40, step: 1, unit: "px", when: "niri.shadow.enabled=true" }
                 ]
             }
         ]
@@ -222,6 +277,7 @@ var pages = [
                     { path: "wallpaper.transition", label: "Crossfade", type: "slider", min: 0, max: 2000, step: 50, unit: "ms" },
                     { path: "wallpaper.backdrop", label: "Also in niri's overview backdrop", type: "toggle",
                       help: "Needs the layer-rule from examples/niri-binds.kdl" },
+                    { path: "wallpaper.folder_picker", label: "Folder dialog", type: "argv", help: "The command \"Change\" runs; it prints the folder" },
                     { path: "wallpaper.outputs", label: "Per monitor", type: "outputs",
                       help: "Monitor name and image path. Or pick in the dashboard: Wallpapers, then a monitor" }
                 ]
@@ -268,7 +324,11 @@ var pages = [
                       options: [{ key: "all", label: "All" }, { key: "apps", label: "Apps" }, { key: "files", label: "Files" }, { key: "content", label: "Content" }] },
                     { path: "spotlight.roots", label: "Indexed folders", type: "strings", placeholder: "~/Documents" },
                     { path: "spotlight.max_results", label: "Results per category", type: "number", min: 5, max: 500, step: 5 },
-                    { path: "spotlight.typos", label: "Tolerate typos in file names", type: "toggle" }
+                    { path: "spotlight.typos", label: "Tolerate typos in file names", type: "toggle" },
+                    { path: "spotlight.open.files", label: "Open files with", type: "argv", placeholder: "default app",
+                      help: "A command; {path}, {line} and {dir} are filled in. Empty: the default app" },
+                    { path: "spotlight.open.content", label: "Open text matches with", type: "argv", placeholder: "default app",
+                      help: "e.g. kitty hx {path}:{line}" }
                 ]
             },
             {
@@ -406,6 +466,17 @@ var pages = [
                     { path: "powermenu.keys", label: "Shortcut keys", type: "keys", options: powerActions },
                     { path: "powermenu.confirm", label: "Ask twice before", type: "set", options: powerActions },
                     { path: "powermenu.width", label: "Width", type: "slider", min: 180, max: 480, step: 10, unit: "px" }
+                ]
+            },
+            {
+                title: "Power commands",
+                fields: [
+                    { path: "powermenu.commands.lock", label: "Lock", type: "argv", placeholder: "grimshell's lock screen" },
+                    { path: "powermenu.commands.suspend", label: "Suspend", type: "argv" },
+                    { path: "powermenu.commands.hibernate", label: "Hibernate", type: "argv" },
+                    { path: "powermenu.commands.logout", label: "Log out", type: "argv" },
+                    { path: "powermenu.commands.reboot", label: "Restart", type: "argv" },
+                    { path: "powermenu.commands.poweroff", label: "Power off", type: "argv" }
                 ]
             },
             {

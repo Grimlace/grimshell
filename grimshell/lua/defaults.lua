@@ -216,6 +216,42 @@ return {
     width = 260,
   },
 
+  -- Window looks in niri, from the theme (borders follow matugen / dark-light).
+  -- grimshell writes them to `file`; include it once at the END of your niri
+  -- config so it wins:  include "grimshell.kdl"
+  -- Colours: a theme role ("primary", "secondary", "tertiary", "outline",
+  -- "outlineVariant", "error", "surfaceHigh" …) or "#rrggbb[aa]".
+  niri = {
+    enabled = true,
+    file = "~/.config/niri/grimshell.kdl",
+    gaps = 8,             -- space between windows, px; nil = leave it to the niri config
+    radius = 12,          -- window corner radius, px; nil = leave it to the niri config
+    border = {
+      enabled = true,
+      width = 2,
+      active = "primary",
+      gradient = nil,     -- a second colour, e.g. "tertiary": the active border fades into it
+      angle = 45,
+      inactive = "outlineVariant",
+      urgent = "error",
+    },
+    focus_ring = {        -- drawn outside the border; usually one or the other
+      enabled = false,
+      width = 2,
+      active = "primary",
+      inactive = "outlineVariant",
+      urgent = "error",
+    },
+    shadow = {
+      enabled = true,
+      color = "shadow",
+      opacity = 0.45,
+      softness = 30,
+      spread = 5,
+      offset = 5,
+    },
+  },
+
   -- after this many minutes without input; 0 = never. Apps that keep the
   -- screen on (video) and the "Awake" quick setting pause all of it.
   idle = {

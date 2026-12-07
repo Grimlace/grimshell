@@ -31,6 +31,8 @@ export GRIMSHELL_STATE_DIR=${GRIMSHELL_STATE_DIR:-$WORK/state}
 export GRIMSHELL_DATA_DIR=${GRIMSHELL_DATA_DIR:-$WORK/data} GRIMSHELL_CACHE_DIR=${GRIMSHELL_CACHE_DIR:-$WORK/cache}
 # cliphist (clipboard history) and anything else using XDG_CACHE_HOME: private too
 export XDG_CACHE_HOME=$WORK/xdg-cache
+# the niri window-looks file grimshell writes: never the real ~/.config/niri one
+export GRIMSHELL_NIRI_FILE=${GRIMSHELL_NIRI_FILE:-$WORK/niri-grimshell.kdl}
 # never really suspend / reboot / log out from a test: the power menu only logs
 export GRIMSHELL_DRYRUN=1
 # lock screen: a fake PAM service where the password is "test" (never the real one)
