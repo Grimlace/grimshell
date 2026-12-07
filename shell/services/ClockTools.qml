@@ -12,6 +12,16 @@ Singleton {
     id: root
 
     readonly property var cfg: Config.data.dashboard?.clock ?? ({})
+    // Locale for day / month names: clock.locale, else your language (LANG /
+    // LC_MESSAGES), not LC_TIME — so an English desktop with Colombian date
+    // formats still says "Sunday".
+    readonly property string locale: {
+        if (Config.clock.locale)
+            return Config.clock.locale;
+        const env = Quickshell.env("LC_ALL") || Quickshell.env("LC_MESSAGES") || Quickshell.env("LANG") || "";
+        const l = env.split(".")[0].split("@")[0];
+        return l === "C" || l === "POSIX" ? "en_US" : l;
+    }
     readonly property var presets: cfg.timers ?? [1, 5, 25] // minutes
 
     // a ticking clock for everything below (precise while something runs)

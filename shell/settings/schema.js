@@ -233,7 +233,7 @@ var pages = [
                     { path: "clock.format", label: "Format", type: "strftime" },
                     { path: "clock.tooltip_format", label: "Tooltip format", type: "strftime" },
                     { path: "clock.font", label: "Font", type: "choice", options: fonts },
-                    { path: "clock.locale", label: "Locale", type: "text", placeholder: "system", mono: true,
+                    { path: "clock.locale", label: "Locale", type: "text", placeholder: "your language (LANG)", mono: true,
                       help: "For day and month names, e.g. es_CO or en_GB" }
                 ]
             },

@@ -121,7 +121,7 @@ WlSessionLockSurface {
             spacing: 0
             Text {
                 Layout.alignment: Qt.AlignHCenter
-                text: Strftime.format(surface.cfg.time_format ?? "%H:%M", ClockTools.now, Config.clock.locale ?? "")
+                text: Strftime.format(surface.cfg.time_format ?? "%H:%M", ClockTools.now, ClockTools.locale)
                 color: Theme.text
                 font.family: Theme.fontClock
                 font.pixelSize: 104
@@ -130,7 +130,7 @@ WlSessionLockSurface {
             }
             Text {
                 Layout.alignment: Qt.AlignHCenter
-                text: Strftime.format(surface.cfg.date_format ?? "%A, %d %B", ClockTools.now, Config.clock.locale ?? "")
+                text: Strftime.format(surface.cfg.date_format ?? "%A, %d %B", ClockTools.now, ClockTools.locale)
                 color: Theme.textDim
                 font.family: Theme.fontUi
                 font.pixelSize: Theme.fontSize + 5

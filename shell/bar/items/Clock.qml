@@ -13,7 +13,7 @@ BarButton {
     required property var item
     required property var bar
     readonly property string fmt: item.format ?? Config.clock.format
-    readonly property string localeName: item.locale ?? Config.clock.locale ?? ""
+    readonly property string localeName: item.locale ?? ClockTools.locale
 
     padX: 10
     tooltip: Strftime.format(item.tooltip_format ?? Config.clock.tooltip_format, clock.date, localeName)

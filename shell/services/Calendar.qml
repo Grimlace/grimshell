@@ -14,8 +14,8 @@ Singleton {
     readonly property var cfg: Config.data.calendar ?? ({})
     readonly property int weekStart: cfg.week_start ?? 1 // 0 = Sunday, 1 = Monday
     readonly property int upcomingDays: cfg.upcoming_days ?? 30
-    // day and month names follow clock.locale (default: the system locale)
-    readonly property var locale: Config.clock.locale ? Qt.locale(Config.clock.locale) : Qt.locale()
+    // day and month names follow clock.locale (default: your language, see ClockTools)
+    readonly property var locale: Qt.locale(ClockTools.locale)
     function fmt(d: date, f: string): string {
         return d.toLocaleDateString(locale, f);
     }

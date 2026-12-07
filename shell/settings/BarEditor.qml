@@ -338,7 +338,7 @@ ColumnLayout {
                     onCommitted: t => root.setOption("format", t)
                 }
                 Text {
-                    text: Strftime.format(root.selected?.format || Config.clock.format || "", ClockTools.now, Config.clock.locale ?? "")
+                    text: Strftime.format(root.selected?.format || Config.clock.format || "", ClockTools.now, ClockTools.locale)
                     color: Theme.textMuted
                     font.family: Theme.fontUi
                     font.pixelSize: Theme.fontSizeSmall

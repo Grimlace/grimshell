@@ -48,7 +48,7 @@ Item {
         }
         Text {
             Layout.alignment: Qt.AlignHCenter
-            text: Strftime.format("%A, %d %B %Y", ClockTools.now, Config.clock.locale ?? "") + ` · week ${page.isoWeek(ClockTools.now)}`
+            text: Strftime.format("%A, %d %B %Y", ClockTools.now, ClockTools.locale) + ` · week ${page.isoWeek(ClockTools.now)}`
             color: Theme.textMuted
             font.family: Theme.fontUi
             font.pixelSize: Theme.fontSize

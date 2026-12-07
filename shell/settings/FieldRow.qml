@@ -266,7 +266,7 @@ Item {
                 onCommitted: t => t === "" ? Settings.reset(row.path) : row.set(t)
             }
             Text {
-                text: Strftime.format(row.val ?? "", ClockTools.now, Config.clock.locale ?? "")
+                text: Strftime.format(row.val ?? "", ClockTools.now, ClockTools.locale)
                 color: Theme.textMuted
                 font.family: Theme.fontUi
                 font.pixelSize: Theme.fontSizeSmall
