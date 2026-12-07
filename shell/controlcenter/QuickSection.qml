@@ -6,16 +6,27 @@ import qs.theme
 import qs.components
 
 // Power profile + toggles. Tiles (control_center.quick, any order/subset):
-//   dnd · awake (idle inhibitor) · airplane · mic · dark
+//   dnd · awake (pauses idle: lock / screen off / suspend) · airplane · mic · dark ·
+//   profile (cycles the power profile)
+// control_center.power_profile = false hides the profile switch above them.
 Section {
     id: root
 
-    readonly property var tiles: Config.data.control_center?.quick ?? ["dnd", "awake", "airplane", "mic", "dark"]
+    readonly property var tiles: Config.data.control_center?.quick ?? ["dnd", "awake", "airplane", "mic", "dark", "profile"]
     readonly property string profile: ({
             [PowerProfile.PowerSaver]: "saver",
             [PowerProfile.Balanced]: "balanced",
             [PowerProfile.Performance]: "performance"
         })[PowerProfiles.profile] ?? ""
+    readonly property bool showSwitch: Config.data.control_center?.power_profile !== false
+    readonly property var profiles: ["saver", "balanced"].concat(PowerProfiles.hasPerformanceProfile ? ["performance"] : [])
+    function setProfile(key: string) {
+        PowerProfiles.profile = ({
+                saver: PowerProfile.PowerSaver,
+                balanced: PowerProfile.Balanced,
+                performance: PowerProfile.Performance
+            })[key];
+    }
     readonly property bool airplane: !Network.wifiEnabled && !BluetoothState.enabled
 
     title: "Quick settings"
@@ -24,7 +35,7 @@ Section {
     onToggleRequested: Shell.toggleCollapsed("quick")
 
     Text {
-        visible: root.profile !== ""
+        visible: root.profile !== "" && root.showSwitch
         Layout.leftMargin: 8
         Layout.topMargin: 2
         Layout.bottomMargin: 4
@@ -36,7 +47,7 @@ Section {
         font.letterSpacing: 0.8
     }
     Segmented {
-        visible: root.profile !== ""
+        visible: root.profile !== "" && root.showSwitch
         Layout.fillWidth: true
         Layout.bottomMargin: 8
         options: [
@@ -85,7 +96,13 @@ Section {
                             icon: "coffee",
                             label: "Awake",
                             on: Shell.flag("awake"),
-                            tip: "Keep the screen on"
+                            tip: "Keep the screen on: no auto-lock, screen off or suspend"
+                        },
+                        profile: root.profile === "" ? null : {
+                            icon: ({ saver: "energy_savings_leaf", balanced: "balance", performance: "speed" })[root.profile],
+                            label: root.profile[0].toUpperCase() + root.profile.slice(1),
+                            on: root.profile !== "balanced",
+                            tip: "Power profile (click: next)"
                         },
                         airplane: {
                             icon: "flight",
@@ -129,6 +146,9 @@ Section {
                         break;
                     case "dark":
                         Theme.toggleMode();
+                        break;
+                    case "profile":
+                        root.setProfile(root.profiles[(root.profiles.indexOf(root.profile) + 1) % root.profiles.length]);
                         break;
                     }
                 }
