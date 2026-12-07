@@ -148,8 +148,8 @@ return {
     default_category = "all", -- "all" | "apps" | "files" | "content"
     width = 640,
     max_height = 440,     -- results list
-    position = 0.4,       -- search box centre with nothing typed (fraction of screen height)
-    results_position = 0.16, -- card top once you type (it glides up)
+    position = 0.3,       -- top of the search box (fraction of screen height); it stays
+                          -- there and results grow downwards
   },
 
   control_center = {

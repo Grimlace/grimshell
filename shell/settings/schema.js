@@ -336,8 +336,8 @@ var pages = [
                 fields: [
                     { path: "spotlight.width", label: "Width", type: "slider", min: 400, max: 1200, step: 10, unit: "px" },
                     { path: "spotlight.max_height", label: "Results height", type: "slider", min: 200, max: 900, step: 10, unit: "px" },
-                    { path: "spotlight.position", label: "Height on screen (empty)", type: "slider", min: 0.05, max: 0.8, step: 0.01, percent: true },
-                    { path: "spotlight.results_position", label: "Height on screen (with results)", type: "slider", min: 0.02, max: 0.5, step: 0.01, percent: true }
+                    { path: "spotlight.position", label: "Height on screen", type: "slider", min: 0.05, max: 0.6, step: 0.01, percent: true,
+                      help: "Where the search box sits; results grow below it" }
                 ]
             }
         ]
