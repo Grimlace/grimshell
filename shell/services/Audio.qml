@@ -153,6 +153,16 @@ Singleton {
         id: blip
     }
 
+    // other short UI sounds (assets/sounds/<name>.wav), e.g. plug / unplug
+    function playSound(name: string) {
+        sfx.running = false;
+        sfx.command = ["pw-play", "--media-role", "Notification", Quickshell.shellPath(`assets/sounds/${name}.wav`)];
+        sfx.running = true;
+    }
+    Process {
+        id: sfx
+    }
+
     function setVolume(v: real) {
         setNodeVolume(sink, v);
     }

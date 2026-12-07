@@ -276,6 +276,16 @@ return {
 
   -- after this many minutes without input; 0 = never. Apps that keep the
   -- screen on (video) and the "Awake" quick setting pause all of it.
+  battery = {
+    low = 15,          -- the bar icon turns red
+    alerts = true,     -- low battery notifications:
+    warn = 20,         --   a normal one
+    critical = 15,     --   one that stays until you close it (×)
+    urgent = 10,       --   another, only if you closed the critical one
+    suspend = 5,       --   suspend (after a 10 s warning) so it doesn't die; 0 = never
+    plug_sound = true, -- a chime when the charger connects / disconnects
+  },
+
   idle = {
     enabled = true,
     lock = 5,

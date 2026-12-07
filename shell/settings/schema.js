@@ -472,6 +472,18 @@ var pages = [
         id: "power", label: "Power and lock", icon: "power_settings_new",
         sections: [
             {
+                title: "Battery",
+                fields: [
+                    { path: "battery.alerts", label: "Low battery alerts", type: "toggle", help: "Each fires once per discharge; plugging in clears them" },
+                    { path: "battery.warn", label: "Heads-up at", type: "slider", min: 5, max: 50, step: 1, unit: "%", help: "A normal notification", when: "battery.alerts=true" },
+                    { path: "battery.critical", label: "Stays on screen at", type: "slider", min: 3, max: 40, step: 1, unit: "%", help: "Until you close it with ×", when: "battery.alerts=true" },
+                    { path: "battery.urgent", label: "Again at", type: "slider", min: 2, max: 30, step: 1, unit: "%", help: "Only if you closed the one before", when: "battery.alerts=true" },
+                    { path: "battery.suspend", label: "Suspend at", type: "slider", min: 0, max: 15, step: 1, unit: "%", help: "0 = never. Saves your session before the battery dies", when: "battery.alerts=true" },
+                    { path: "battery.low", label: "Bar icon turns red at", type: "slider", min: 5, max: 40, step: 1, unit: "%" },
+                    { path: "battery.plug_sound", label: "Sound when the charger connects / disconnects", type: "toggle" }
+                ]
+            },
+            {
                 title: "When idle",
                 fields: [
                     { path: "idle.enabled", label: "Act when idle", type: "toggle",
