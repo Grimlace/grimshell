@@ -164,7 +164,26 @@ Singleton {
         if (Array.isArray(how) && how.length > 0)
             Quickshell.execDetached(how.map(a => String(a).replace("{path}", path).replace("{line}", row.line ?? 1).replace("{dir}", dir)));
         else
-            Quickshell.execDetached(["xdg-open", path]);
+            openDefault(path, dir);
+    }
+
+    // Open with the default app. gio knows when nothing is registered for the
+    // file's type (and follows type inheritance, e.g. text/x-python ->
+    // text/plain); then a notification says so and offers the folder instead
+    // of failing silently. Other gio errors fall back to xdg-open.
+    function openDefault(path: string, dir: string) {
+        Quickshell.execDetached(["sh", "-c", `
+f="$1"; d="$2"
+err=$(gio open "$f" 2>&1) && exit 0
+case "$err" in
+  *"default application"*|*"No application"*|*"no application"*|*"not supported"*)
+    type=$(gio info -a standard::content-type "$f" 2>/dev/null | sed -n 's/.*standard::content-type: //p')
+    act=$(notify-send -a grimshell -i dialog-question -A folder="Show in folder" \
+      "No app to open $(basename "$f")" \
+      "Nothing is set to open \${type:-this kind of file}. Pick one with your file manager's 'Open with', or: xdg-mime default APP.desktop \${type:-TYPE}")
+    [ "$act" = folder ] && xdg-open "$d" ;;
+  *) xdg-open "$f" ;;
+esac`, "grimshell-open", path, dir]);
     }
 
     // category the next open starts in (the launcher bar item sets "apps")
