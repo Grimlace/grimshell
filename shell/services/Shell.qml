@@ -17,6 +17,8 @@ Singleton {
     // where the open panel was opened from (a bar button: { x, w, bottom } in
     // screen coordinates), or null for keyboard / IPC. Passed to show() / toggle().
     property var origin: null
+    // the tray item whose menu "traymenu" shows
+    property var trayItem: null
 
     function isOpen(name: string, scr): bool {
         return open === name && (scr === undefined || screen === null || scr === screen);

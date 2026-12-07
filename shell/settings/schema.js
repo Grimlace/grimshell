@@ -241,7 +241,8 @@ var pages = [
             },
             {
                 title: "Tray",
-                fields: [{ path: "tray.icon_size", label: "Icon size", type: "number", min: 10, max: 32, step: 1, unit: "px", nullable: true, nullLabel: "bar" }]
+                fields: [{ path: "tray.icon_size", label: "Icon size", type: "number", min: 10, max: 32, step: 1, unit: "px", nullable: true, nullLabel: "bar" },
+                    { path: "tray.native_menu", label: "Use the app's own menus", type: "toggle", help: "Off: menus in grimshell's style" }]
             },
             {
                 title: "Weather",

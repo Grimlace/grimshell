@@ -23,13 +23,23 @@ Row {
 
             required property SystemTrayItem modelData
             padX: 5
+            active: Shell.isOpen("traymenu", root.bar?.screen) && Shell.trayItem === modelData
             tooltip: modelData.tooltipTitle || modelData.title || modelData.id
 
             function openMenu() {
                 if (!modelData.hasMenu)
                     return;
-                const pos = entry.mapToItem(root.bar.contentItem, 0, entry.height + 4);
-                modelData.display(root.bar, pos.x, pos.y);
+                if (Config.data.tray?.native_menu === true) {
+                    const pos = entry.mapToItem(root.bar.contentItem, 0, entry.height + 4);
+                    return modelData.display(root.bar, pos.x, pos.y);
+                }
+                // grimshell-styled menu (bar/TrayMenu.qml)
+                const p = entry.mapToItem(null, 0, 0);
+                if (Shell.isOpen("traymenu", root.bar?.screen) && Shell.trayItem === modelData)
+                    return Shell.close();
+                Shell.close(); // another item's menu may be open: reopen fresh
+                Shell.trayItem = modelData;
+                Shell.show("traymenu", root.bar?.screen, { x: p.x, w: entry.width, bottom: Config.bar.position === "bottom" });
             }
 
             onClicked: button => {

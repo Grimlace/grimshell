@@ -82,6 +82,7 @@ return {
 
   tray = {
     icon_size = nil, -- nil = bar.icon_size
+    native_menu = false, -- true: the app's own (toolkit) menu instead of grimshell's
   },
 
   weather = {                     -- the "weather" bar item and the calendar tab

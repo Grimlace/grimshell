@@ -104,6 +104,12 @@ ShellRoot {
             }
             LazyLoader {
                 activeAsync: true
+                TrayMenu {
+                    modelData: perScreen.modelData
+                }
+            }
+            LazyLoader {
+                activeAsync: true
                 ClipboardPanel {
                     modelData: perScreen.modelData
                 }

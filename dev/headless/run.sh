@@ -102,8 +102,9 @@ dbus-run-session --config-file="$WORK/dbus.conf" -- bash -c '
   wait_s() { sleep "$1"; }
   # silent playback stream that shows up as an app (per-app volume)
   player() { python3 "$GRIMSHELL_ROOT/dev/headless/fake-mpris.py" "$1" >/dev/null 2>&1 & }
+  trayapp() { python3 "$GRIMSHELL_ROOT/dev/headless/fake-tray.py" >/dev/null 2>>"$OUT/tray.log" & }
   stream() { pw-cat -p -a --rate 48000 --channels 2 --format s16 -P "{ application.name = \"$1\" media.name = \"$1\" }" /dev/zero >/dev/null 2>&1 & }
-  export -f shot ipc cursor click scroll key text spawn niri_action wait_s stream player
+  export -f shot ipc cursor click scroll key text spawn niri_action wait_s stream player trayapp
   export OUT NIRI_WL NIRI_SOCK
 
   sleep 4 # let qs start
