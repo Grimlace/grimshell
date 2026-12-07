@@ -38,6 +38,8 @@ ShellRoot {
     }
     // idle: lock / screens off / suspend
     readonly property bool idleOn: Config.ready && Idle.enabled
+    // niri window looks (gaps, corners, borders) written from the theme
+    readonly property bool niriLookOn: NiriLook.enabled
     // services that must run from the start (the clipboard watcher keeps history)
     readonly property bool clipboardOn: Config.ready && Clipboard.enabled
     // the settings window exists only while open
