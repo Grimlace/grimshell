@@ -29,7 +29,8 @@ Singleton {
         const want = [player.identity, player.desktopEntry, player.dbusName?.split(".").pop()].filter(s => s).map(s => s.toLowerCase().split(".").pop());
         const named = n => {
             const p = n.properties ?? {};
-            return [p["application.name"], p["application.process.binary"], p["application.id"], p["node.name"]].filter(s => s).map(s => String(s).toLowerCase());
+            const app = Audio.streamApp(n);
+            return [p["application.name"], p["application.process.binary"], p["application.id"], p["node.name"], app.name, app.id].filter(s => s).map(s => String(s).toLowerCase());
         };
         const streams = Audio.streams;
         return streams.find(n => named(n).some(a => want.includes(a))) ?? streams.find(n => named(n).some(a => want.some(w => a.includes(w) || w.includes(a)))) ?? null;

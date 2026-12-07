@@ -4,9 +4,10 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
+import Quickshell.Services.Mpris
 
 // PipeWire: default output/input, device lists and per-app playback streams.
-// Lua: audio = { max_volume = 1.0, step = 0.05 }
+// Lua: audio = { max_volume = 1.0, step = 0.05, feedback = true, feedback_sound = nil }
 Singleton {
     id: root
 
@@ -35,14 +36,75 @@ Singleton {
         return v < 0.34 ? "volume_mute" : v < 0.67 ? "volume_down" : "volume_up";
     }
 
-    // Human names. Streams: the app name; devices: their description.
+    // Human names. Streams: the app (from its .desktop entry when one is
+    // found); devices: their description.
     function nodeName(n): string {
         if (!n)
             return "";
-        const p = n.properties ?? {};
         if (n.isStream)
-            return p["application.name"] || n.description || n.name;
+            return streamApp(n).name;
         return n.description || n.nickname || n.name;
+    }
+
+    // Names that say nothing about the app: the ALSA / Pulse compatibility
+    // layers ("PipeWire ALSA [helium]", "ALSA plug-in [mpv]") and stock
+    // stream titles ("Playback", "audio stream" …).
+    readonly property var genericNames: ["pipewire", "pipewire alsa", "alsa plug-in", "alsa", "pulseaudio", "playback", "audio stream", "audiostream", "output", "sound", "webrtc voiceengine", "speech-dispatcher", "default", "simple dmix", "audio", "media", "stream"]
+    function isGeneric(s): bool {
+        const t = String(s ?? "").trim().toLowerCase();
+        return t === "" || genericNames.includes(t) || /^(pipewire|alsa|pulseaudio)\b.*\[.*\]$/.test(t) || /^alsa playback$/.test(t);
+    }
+    // "PipeWire ALSA [helium]" -> "helium"
+    function bracketed(s): string {
+        const m = /\[([^\]]+)\]\s*$/.exec(String(s ?? ""));
+        return m ? m[1] : "";
+    }
+    // Best guess at which app a stream belongs to: { name, icon, id }.
+    function streamApp(n) {
+        const p = n?.properties ?? {};
+        const appName = p["application.name"] ?? "";
+        const ids = [p["pipewire.access.portal.app_id"], p["application.id"], p["application.process.binary"], bracketed(appName), bracketed(p["node.name"]), isGeneric(appName) ? "" : appName, p["application.icon-name"]].filter(s => s && String(s).trim() !== "").map(s => String(s));
+        let entry = null;
+        for (const id of ids) {
+            entry = DesktopEntries.heuristicLookup(id) ?? DesktopEntries.byId(id.toLowerCase());
+            if (entry)
+                break;
+        }
+        const raw = !isGeneric(appName) ? appName : (ids[0] ?? n?.description ?? n?.name ?? "");
+        const nice = raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : "Unknown app";
+        return {
+            name: entry?.name || nice,
+            icon: entry?.icon || p["application.icon-name"] || ids[0] || "",
+            id: entry?.id || ids[0] || ""
+        };
+    }
+    // Second line for a stream: what it plays. The stream's own title when it
+    // has a real one (Firefox: the tab), else the app's MPRIS player when it is
+    // the only one of that app (Chromium-based browsers, Spotify, mpv …), else
+    // a number to tell several streams of one app apart.
+    function streamDetail(n): string {
+        const p = n?.properties ?? {};
+        const app = streamApp(n);
+        for (const t of [p["media.title"], p["media.name"]]) {
+            if (t && !isGeneric(t) && t !== app.name && t !== p["application.name"])
+                return String(t);
+        }
+        const same = streams.filter(s => streamApp(s).id === app.id);
+        const key = x => String(x ?? "").toLowerCase().split(".").pop();
+        const want = [app.id, app.name, p["application.process.binary"]].map(key).filter(s => s);
+        const players = (Mpris.players?.values ?? []).filter(pl => [pl.desktopEntry, pl.identity, pl.dbusName?.split(".")[3]].map(key).some(k => k && want.some(w => w.includes(k) || k.includes(w))));
+        if (same.length === 1 && players.length === 1)
+            return players[0].trackTitle || "";
+        // as many streams as players (e.g. two videos in one browser): both
+        // are created in the same order, so pair them by age
+        if (same.length > 1 && same.length === players.length) {
+            const t = players[same.slice().sort((x, y) => x.id - y.id).indexOf(n)]?.trackTitle;
+            if (t)
+                return t;
+        }
+        if (same.length > 1)
+            return `Stream ${same.indexOf(n) + 1} of ${same.length}`;
+        return "";
     }
     // A short second line for devices, e.g. "Bluetooth · A2DP" or "Analog".
     function nodeDetail(n): string {
@@ -57,8 +119,29 @@ Singleton {
     }
     // Icon name to look up in the icon theme for a stream.
     function streamIcon(n): string {
-        const p = n?.properties ?? {};
-        return p["application.icon-name"] || p["application.process.binary"] || p["application.name"] || "";
+        return streamApp(n).icon;
+    }
+
+    // A short blip after a volume key, played through the default output at
+    // the new level so you hear the change. Presses in quick succession
+    // restart it instead of piling up. audio.feedback = false turns it off;
+    // audio.feedback_sound = "/path/to/sound.wav|ogg" uses your own.
+    readonly property bool feedbackOn: Config.data.audio?.feedback ?? true
+    readonly property string feedbackFile: {
+        const f = Config.data.audio?.feedback_sound ?? "";
+        if (f)
+            return f.startsWith("~/") ? (Quickshell.env("HOME") ?? "") + f.slice(1) : f;
+        return Quickshell.shellPath("assets/sounds/volume.wav");
+    }
+    function feedback() {
+        if (!feedbackOn || muted || !sink)
+            return;
+        blip.running = false;
+        blip.running = true;
+    }
+    Process {
+        id: blip
+        command: ["pw-play", "--media-role", "Notification", root.feedbackFile]
     }
 
     function setVolume(v: real) {
@@ -99,9 +182,11 @@ Singleton {
 
         function up(): void {
             root.changeVolume(1);
+            root.feedback();
         }
         function down(): void {
             root.changeVolume(-1);
+            root.feedback();
         }
         function mute(): void {
             root.toggleMute();

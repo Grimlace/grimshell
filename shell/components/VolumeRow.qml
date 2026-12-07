@@ -9,13 +9,14 @@ Item {
     id: row
     property var node
     property string label
+    property string detail // second line, e.g. what a stream plays
     property string appIcon
     property string materialIcon
     readonly property real vol: node?.audio?.volume ?? 0
     readonly property bool isMuted: node?.audio?.muted ?? false
 
     Layout.fillWidth: true
-    implicitHeight: 34
+    implicitHeight: detail !== "" ? 40 : 34
 
     Rectangle {
         anchors.fill: parent
@@ -65,13 +66,26 @@ Item {
                 onClicked: Audio.toggleNodeMute(row.node)
             }
         }
-        Text {
-            Layout.preferredWidth: 74
-            text: row.label
-            elide: Text.ElideRight
-            color: Theme.text
-            font.family: Theme.fontUi
-            font.pixelSize: Theme.fontSize - 0.5
+        ColumnLayout {
+            Layout.preferredWidth: row.detail !== "" ? Math.max(74, Math.min(180, row.width * 0.34)) : 74
+            spacing: 0
+            Text {
+                Layout.fillWidth: true
+                text: row.label
+                elide: Text.ElideRight
+                color: Theme.text
+                font.family: Theme.fontUi
+                font.pixelSize: Theme.fontSize - 0.5
+            }
+            Text {
+                Layout.fillWidth: true
+                visible: row.detail !== ""
+                text: row.detail
+                elide: Text.ElideRight
+                color: Theme.textMuted
+                font.family: Theme.fontUi
+                font.pixelSize: Theme.fontSizeTiny + 1
+            }
         }
         Slider {
             Layout.fillWidth: true

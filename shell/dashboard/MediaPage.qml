@@ -298,6 +298,7 @@ Item {
                 width: ListView.view.width
                 node: modelData
                 label: Audio.nodeName(modelData)
+                detail: Audio.streamDetail(modelData)
                 appIcon: Audio.streamIcon(modelData)
             }
             Text {
