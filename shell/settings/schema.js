@@ -432,7 +432,8 @@ var pages = [
                 title: "Center",
                 fields: [
                     { path: "notifications.history", label: "Keep", type: "number", min: 20, max: 1000, step: 10, unit: "notifications" },
-                    { path: "notifications.center_width", label: "Width", type: "slider", min: 300, max: 700, step: 10, unit: "px" }
+                    { path: "notifications.center_width", label: "Width from the bell", type: "slider", min: 300, max: 700, step: 10, unit: "px" },
+                    { path: "notifications.center_width_large", label: "Width from a keybind", type: "slider", min: 300, max: 900, step: 10, unit: "px" }
                 ]
             }
         ]
@@ -465,7 +466,8 @@ var pages = [
                     { path: "powermenu.actions", label: "Actions", type: "order", options: powerActions },
                     { path: "powermenu.keys", label: "Shortcut keys", type: "keys", options: powerActions },
                     { path: "powermenu.confirm", label: "Ask twice before", type: "set", options: powerActions },
-                    { path: "powermenu.width", label: "Width", type: "slider", min: 180, max: 480, step: 10, unit: "px" }
+                    { path: "powermenu.width", label: "Width from the bar", type: "slider", min: 180, max: 480, step: 10, unit: "px" },
+                    { path: "powermenu.width_large", label: "Width from a keybind", type: "slider", min: 180, max: 600, step: 10, unit: "px" }
                 ]
             },
             {

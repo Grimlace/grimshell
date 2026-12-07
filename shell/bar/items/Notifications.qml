@@ -18,8 +18,10 @@ BarButton {
             Shell.setFlag("dnd", !Notifs.dnd);
         else if (button === "middle")
             Notifs.clear();
-        else
-            Shell.toggle("notifications", root.bar?.screen);
+        else {
+            const p = root.mapToItem(null, 0, 0);
+            Shell.toggle("notifications", root.bar?.screen, { x: p.x, w: root.width, bottom: Config.bar.position === "bottom" });
+        }
     }
 
     MaterialIcon {

@@ -176,7 +176,8 @@ return {
     dnd_critical = true,     -- critical ones still pop up with Do Not Disturb on
     history = 100,           -- kept in the center (and across restarts)
     width = 360,             -- popup width
-    center_width = 400,
+    center_width = 400,      -- center opened from the bell
+    center_width_large = 560, -- center opened by keybind (centred)
     screen = nil,            -- output name for popups; nil = the focused one
   },
 
@@ -213,7 +214,8 @@ return {
       reboot = { "systemctl", "reboot" },
       poweroff = { "systemctl", "poweroff" },
     },
-    width = 260,
+    width = 260,       -- from the bar button
+    width_large = 340, -- opened by keybind (centred)
   },
 
   -- Window looks in niri, from the theme (borders follow matugen / dark-light).

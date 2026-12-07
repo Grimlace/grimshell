@@ -22,6 +22,8 @@ PanelWindow {
     // frozen while closing so the card leaves the way it came
     property var origin: null
     readonly property bool dropdown: origin !== null
+    // opened by keybind: larger, centred
+    readonly property bool big: !dropdown
     readonly property real gap: Config.bar.margin + 8
     readonly property real barSpace: Config.bar.height + Config.bar.margin
 
@@ -94,7 +96,7 @@ PanelWindow {
 
         Surface {
             id: card
-            width: win.cfg.width ?? 260
+            width: win.big ? (win.cfg.width_large ?? 340) : (win.cfg.width ?? 260)
             height: list.implicitHeight + 12
             x: shadowMargin
             readonly property real hiddenY: win.dropdown ? (win.origin.bottom ? card.height + shadowMargin : -card.height - 4) : 0
@@ -169,7 +171,7 @@ PanelWindow {
                             readonly property bool isArmed: win.armed === modelData
                             readonly property bool lit: win.current === index
                             Layout.fillWidth: true
-                            implicitHeight: 40
+                            implicitHeight: win.big ? 50 : 40
 
                             Rectangle {
                                 anchors.fill: parent
@@ -188,7 +190,7 @@ PanelWindow {
                                 spacing: 12
                                 MaterialIcon {
                                     icon: row.info.icon
-                                    size: 19
+                                    size: win.big ? 23 : 19
                                     color: row.isArmed || (row.danger && row.lit) ? Theme.error : row.lit ? Theme.text : Theme.ink
                                 }
                                 Text {
@@ -197,7 +199,7 @@ PanelWindow {
                                     elide: Text.ElideRight
                                     color: row.isArmed ? Theme.error : Theme.text
                                     font.family: Theme.fontUi
-                                    font.pixelSize: Theme.fontSize
+                                    font.pixelSize: Theme.fontSize + (win.big ? 2 : 0)
                                 }
                                 // key hint
                                 Rectangle {
