@@ -10,6 +10,7 @@ import qs.notifications
 import qs.osd
 import qs.powermenu
 import qs.clipboard
+import qs.polkit
 import qs.spotlight
 import qs.services
 import qs.settings
@@ -30,6 +31,13 @@ ShellRoot {
     }
 
     LockScreen {}
+    // admin password prompts (polkit.enabled); not in test runs (GRIMSHELL_DRYRUN)
+    LazyLoader {
+        active: Config.ready && (Config.data.polkit?.enabled ?? true) && (!Quickshell.env("GRIMSHELL_DRYRUN") || !!Quickshell.env("GRIMSHELL_POLKIT_PREVIEW"))
+        PolkitDialog {}
+    }
+    // idle: lock / screens off / suspend
+    readonly property bool idleOn: Config.ready && Idle.enabled
     // services that must run from the start (the clipboard watcher keeps history)
     readonly property bool clipboardOn: Config.ready && Clipboard.enabled
     // the settings window exists only while open
