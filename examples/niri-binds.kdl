@@ -15,6 +15,7 @@
 //   notifications toggle | clear | dnd <on|off|toggle> | count
 //   clipboard  toggle | clear
 //   weather    refresh | get
+//   idle       enable | disable | toggle | get   (lock / screens off / suspend when idle)
 //   wallpaper  setOn <output> <path> | getOn <output>   (one monitor)
 //   settings   open [page] | toggle | close   (pages: theme style fonts bar widgets wallpaper …)
 
@@ -38,8 +39,8 @@ Super+Alt+L { spawn "grimshell" "ipc" "lock" "lock"; }
 Mod+Comma { spawn "grimshell" "ipc" "settings" "toggle"; }
 Mod+V     { spawn "grimshell" "ipc" "clipboard" "toggle"; }
 
-// Lock when idle / before sleep (swayidle):
-//   spawn-at-startup "swayidle" "-w" "timeout" "600" "grimshell ipc lock lock" "before-sleep" "grimshell ipc lock lock"
+// Idle lock, screens off, suspend and lock-before-sleep are built in (idle = { } in
+// settings.lua, or Settings -> Power and lock). Remove swayidle / hypridle if you used them.
 
 // Outside `binds { }`: float the settings window instead of tiling it
 // window-rule {
