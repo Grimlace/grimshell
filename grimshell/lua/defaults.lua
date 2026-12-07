@@ -145,6 +145,7 @@ return {
     -- e.g. content = { "kitty", "hx", "{path}:{line}" }
     open = { apps = "default", files = "default", content = "default" },
     max_results = 50,
+    icons = "color",      -- app icons in their colours; "theme" = follow theme.icons
     typos = false,        -- true: keep fff's typo-tolerant (looser) file matches
     default_category = "all", -- "all" | "apps" | "files" | "content"
     width = 640,
@@ -197,7 +198,9 @@ return {
 
   audio = {
     max_volume = 1.0, -- allow > 1.0 to boost
-    step = 0.05,      -- scroll step
+    step = 0.05,      -- volume keys / scroll step
+    feedback = true,  -- a short blip after the volume keys, at the new level
+    feedback_sound = nil, -- your own sound file instead of grimshell's
   },
 
   brightness = {

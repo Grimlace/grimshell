@@ -338,7 +338,8 @@ var pages = [
                     { path: "spotlight.width", label: "Width", type: "slider", min: 400, max: 1200, step: 10, unit: "px" },
                     { path: "spotlight.max_height", label: "Results height", type: "slider", min: 200, max: 900, step: 10, unit: "px" },
                     { path: "spotlight.position", label: "Height on screen", type: "slider", min: 0.05, max: 0.6, step: 0.01, percent: true,
-                      help: "Where the search box sits; results grow below it" }
+                      help: "Where the search box sits; results grow below it" },
+                    { path: "spotlight.icons", label: "App icons", type: "choice", options: [{ key: "color", label: "Their colours" }, { key: "theme", label: "Like the rest (Theme → App icons)" }] }
                 ]
             }
         ]
@@ -384,6 +385,8 @@ var pages = [
                 fields: [
                     { path: "audio.max_volume", label: "Maximum volume", type: "slider", min: 1, max: 1.5, step: 0.05, percent: true, help: "Above 100% boosts" },
                     { path: "audio.step", label: "Volume keys / scroll step", type: "slider", min: 0.01, max: 0.2, step: 0.01, percent: true },
+                    { path: "audio.feedback", label: "Sound when changing volume with the keys", type: "toggle", help: "A short blip at the new level" },
+                    { path: "audio.feedback_sound", label: "Feedback sound", type: "text", mono: true, placeholder: "grimshell's blip", help: "A .wav / .ogg file", when: "audio.feedback=true" },
                     { path: "control_center.sound", label: "Sound section shows", type: "order",
                       options: [{ key: "now_playing", label: "Now playing" }, { key: "apps", label: "Apps" }, { key: "output", label: "Output" }, { key: "input", label: "Input" }] }
                 ]

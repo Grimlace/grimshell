@@ -418,6 +418,8 @@ PanelWindow {
                                 visible: row.modelData.kind === "app"
                                 appId: row.modelData.entry?.icon || row.modelData.entry?.id || ""
                                 size: 22
+                                // real colours unless spotlight.icons = "theme" (then theme.icons decides)
+                                mono: (win.cfg.icons ?? "color") === "theme" && Theme.monoIcons
                             }
                             MaterialIcon {
                                 anchors.centerIn: parent
