@@ -69,7 +69,7 @@ var pages = [
                     { path: "theme.look.bar", label: "Bar", type: "slider", min: 0, max: 1, step: 0.01, percent: true, fallback: 0.86 },
                     { path: "theme.look.panels", label: "Panels and menus", type: "slider", min: 0, max: 1, step: 0.01, percent: true, fallback: 0.95 },
                     { path: "theme.look.cards", label: "Cards inside panels", type: "slider", min: 0, max: 1, step: 0.01, percent: true, fallback: 0.55 },
-                    { path: "theme.look.islands", label: "Bar item capsules", type: "slider", min: 0, max: 1, step: 0.01, percent: true, fallback: 0.75 },
+                    { path: "theme.look.islands", label: "Bar item capsules", type: "slider", min: 0, max: 1, step: 0.01, percent: true, fallback: 0.75, help: "Turn the capsules on in Bar → Items: Islands" },
                     { path: "theme.look.lock", label: "Lock screen controls", type: "slider", min: 0, max: 1, step: 0.01, percent: true, fallback: 0.72 }
                 ]
             },
@@ -385,8 +385,8 @@ var pages = [
                 fields: [
                     { path: "audio.max_volume", label: "Maximum volume", type: "slider", min: 1, max: 1.5, step: 0.05, percent: true, help: "Above 100% boosts" },
                     { path: "audio.step", label: "Volume keys / scroll step", type: "slider", min: 0.01, max: 0.2, step: 0.01, percent: true },
-                    { path: "audio.feedback", label: "Sound when changing volume with the keys", type: "toggle", help: "A short blip at the new level" },
-                    { path: "audio.feedback_sound", label: "Feedback sound", type: "text", mono: true, placeholder: "grimshell's blip", help: "A .wav / .ogg file", when: "audio.feedback=true" },
+                    { path: "audio.feedback", label: "Sound when changing volume with the keys", type: "toggle", help: "A short keycap click at the new level" },
+                    { path: "audio.feedback_sound", label: "Feedback sound", type: "text", mono: true, placeholder: "grimshell's keycap click", help: "A .wav / .ogg file", when: "audio.feedback=true" },
                     { path: "control_center.sound", label: "Sound section shows", type: "order",
                       options: [{ key: "now_playing", label: "Now playing" }, { key: "apps", label: "Apps" }, { key: "output", label: "Output" }, { key: "input", label: "Input" }] }
                 ]
