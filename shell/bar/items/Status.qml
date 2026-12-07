@@ -17,7 +17,8 @@ BarButton {
     required property var item
     required property var bar
     property var parts: item.parts ?? ["network", "bluetooth", "audio", "battery"]
-    readonly property bool split: (item.mode ?? Config.data.status?.mode ?? "mesh") === "split"
+    // a single item ("network", "audio" …) is always its own button + panel
+    readonly property bool split: item.id !== "status" || (item.mode ?? Config.data.status?.mode ?? "mesh") === "split"
 
     function tip(p: string): string {
         return ({
