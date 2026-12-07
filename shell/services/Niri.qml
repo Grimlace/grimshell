@@ -18,6 +18,10 @@ Singleton {
     property var windows: ({})
     property var focusedWindowId: null
     property bool overviewOpen: false
+    // keyboard layouts (xkb names, e.g. "English (US)") and the active one
+    property var layouts: []
+    property int layoutIndex: 0
+    readonly property string layout: layouts[layoutIndex] ?? ""
 
     readonly property var focusedWindow: focusedWindowId !== null ? (windows[focusedWindowId] ?? null) : null
     readonly property var focusedWorkspace: workspaces.find(w => w.is_focused) ?? null
@@ -58,6 +62,9 @@ Singleton {
         if (t && (t.id !== list[i]?.id || !list[i]?.is_focused))
             focusWorkspace(t.id);
     }
+    function switchLayout(next: bool) {
+        action({ SwitchLayout: { layout: next ? "Next" : "Prev" } });
+    }
     function focusWindow(id: int) {
         action({ FocusWindow: { id: id } });
     }
@@ -80,6 +87,13 @@ Singleton {
         switch (kind) {
         case "WorkspacesChanged":
             workspaces = d.workspaces;
+            break;
+        case "KeyboardLayoutsChanged":
+            layouts = d.keyboard_layouts?.names ?? [];
+            layoutIndex = d.keyboard_layouts?.current_idx ?? 0;
+            break;
+        case "KeyboardLayoutSwitched":
+            layoutIndex = d.idx ?? 0;
             break;
         case "WorkspaceActivated":
             {
