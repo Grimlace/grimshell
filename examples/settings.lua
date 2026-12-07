@@ -18,7 +18,7 @@ return {
     -- `at` pins an item's centre at that % of the bar width; items keep their
     -- order and are pushed apart so they never overlap.
     left = { "workspaces" },
-    center = { { "clock", format = "%d/%m/%Y  %H:%M" } },
+    center = { { "clock", format = "%d/%m/%Y  %H:%M" }, "privacy" },
     right = { "tray", "status", "notifications", "power" },
   },
 

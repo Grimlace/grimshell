@@ -8,6 +8,9 @@
 //   keys {options} (one key per action) · outputs (a path per monitor) · baritems
 // Options: ["a", "b"] or [{ key, label }]. Paths are dotted config paths.
 
+// idle timeouts, minutes (0 = never)
+const idleTimes = [1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 120].map(m => ({ key: m, label: m < 60 ? `${m} min` : `${m / 60} h` })).concat([{ key: 0, label: "Never" }]);
+
 const fonts = [
     { key: "ui", label: "UI font" }, { key: "mono", label: "Mono font" }, { key: "clock", label: "Clock font" }
 ];
@@ -289,7 +292,9 @@ var pages = [
                     { path: "control_center.right", label: "Right column", type: "order", options: ccSections },
                     { path: "control_center.quick", label: "Quick settings", type: "order",
                       options: [{ key: "dnd", label: "Do not disturb" }, { key: "awake", label: "Stay awake" }, { key: "airplane", label: "Airplane" },
-                                { key: "mic", label: "Mic mute" }, { key: "dark", label: "Dark mode" }] },
+                                { key: "mic", label: "Mic mute" }, { key: "dark", label: "Dark mode" }, { key: "profile", label: "Power profile" }] },
+                    { path: "control_center.power_profile", label: "Power profile switch", type: "toggle",
+                      help: "Saver / Balanced / Performance above the quick settings (needs power-profiles-daemon)" },
                     { path: "control_center.collapsed", label: "Start collapsed", type: "set",
                       options: [{ key: "sound", label: "Sound" }, { key: "sound.apps", label: "Sound · apps" }, { key: "sound.output", label: "Sound · output" },
                                 { key: "sound.input", label: "Sound · input" }, { key: "wifi", label: "Wi-Fi" }, { key: "bluetooth", label: "Bluetooth" },
@@ -375,6 +380,25 @@ var pages = [
     {
         id: "power", label: "Power and lock", icon: "power_settings_new",
         sections: [
+            {
+                title: "When idle",
+                fields: [
+                    { path: "idle.enabled", label: "Act when idle", type: "toggle",
+                      help: "Video players and the Awake quick setting pause it" },
+                    { path: "idle.lock", label: "Lock the screen after", type: "choice", options: idleTimes, when: "idle.enabled=true" },
+                    { path: "idle.screen_off", label: "Turn the screens off after", type: "choice", options: idleTimes, when: "idle.enabled=true" },
+                    { path: "idle.suspend", label: "Suspend after", type: "choice", options: idleTimes, when: "idle.enabled=true" },
+                    { path: "idle.lock_before_sleep", label: "Lock before the computer sleeps", type: "toggle",
+                      help: "Lid closed, suspend key, systemctl suspend" }
+                ]
+            },
+            {
+                title: "Admin passwords",
+                fields: [
+                    { path: "polkit.enabled", label: "Ask for admin passwords", type: "toggle",
+                      help: "grimshell\x27s polkit prompt. Turn off if another polkit agent runs (only one can)" }
+                ]
+            },
             {
                 title: "Power menu",
                 fields: [

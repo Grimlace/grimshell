@@ -48,6 +48,10 @@ Loader {
             return weather;
         case "clipboard":
             return clipboard;
+        case "keyboard":
+            return keyboard;
+        case "privacy":
+            return privacy;
         default:
             return placeholder;
         }
@@ -120,6 +124,20 @@ Loader {
     Component {
         id: clipboard
         ClipboardItem {
+            item: root.config
+            bar: root.bar
+        }
+    }
+    Component {
+        id: keyboard
+        KeyboardItem {
+            item: root.config
+            bar: root.bar
+        }
+    }
+    Component {
+        id: privacy
+        PrivacyItem {
             item: root.config
             bar: root.bar
         }

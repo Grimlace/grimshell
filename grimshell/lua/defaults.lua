@@ -61,9 +61,10 @@ return {
     -- `at` anchors the item's centre at that % of the bar width; the layout
     -- keeps order and pushes items apart so they never overlap.
     -- also available: "window_title", "audio", "network", "bluetooth", "battery",
-    -- "launcher", "weather", "clipboard"
+    -- "launcher", "weather", "clipboard", "keyboard" (layout; hidden with one layout)
+    -- "privacy" only shows while an app uses the mic, camera or screen
     left = { "workspaces" },
-    center = { "clock" },
+    center = { "clock", "privacy" },
     right = { "tray", "status", "notifications", "power" },
   },
 
@@ -158,7 +159,8 @@ return {
     left = { "sound" },
     right = { "wifi", "bluetooth", "displays", "quick" },
     sound = { "now_playing", "apps", "output", "input" }, -- sound sub-sections
-    quick = { "dnd", "awake", "airplane", "mic", "dark" }, -- quick setting tiles
+    quick = { "dnd", "awake", "airplane", "mic", "dark", "profile" }, -- quick setting tiles
+    power_profile = true, -- the Saver / Balanced / Performance switch above the tiles
     collapsed = { "displays", "sound.output", "sound.input" }, -- initially collapsed
     max_networks = 6,
     max_devices = 8,
@@ -212,6 +214,21 @@ return {
       poweroff = { "systemctl", "poweroff" },
     },
     width = 260,
+  },
+
+  -- after this many minutes without input; 0 = never. Apps that keep the
+  -- screen on (video) and the "Awake" quick setting pause all of it.
+  idle = {
+    enabled = true,
+    lock = 5,
+    screen_off = 10,
+    suspend = 0,
+    lock_before_sleep = true, -- lock when the machine suspends (lid, key, systemctl)
+  },
+
+  polkit = {
+    enabled = true, -- grimshell answers admin password prompts (turn off if
+                    -- another polkit agent runs; only one can)
   },
 
   lock = {

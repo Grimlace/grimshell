@@ -27,6 +27,8 @@ ColumnLayout {
             launcher: { label: "Launcher", icon: "apps" },
             weather: { label: "Weather", icon: "partly_cloudy_day" },
             clipboard: { label: "Clipboard", icon: "content_paste" },
+            keyboard: { label: "Keyboard layout", icon: "keyboard" },
+            privacy: { label: "Privacy (mic, camera, screen)", icon: "privacy_tip" },
             power: { label: "Power", icon: "power_settings_new" }
         })
     readonly property var sides: ["left", "center", "right"]
