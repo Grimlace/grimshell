@@ -127,21 +127,30 @@ Singleton {
     // restart it instead of piling up. audio.feedback = false turns it off;
     // audio.feedback_sound = "/path/to/sound.wav|ogg" uses your own.
     readonly property bool feedbackOn: Config.data.audio?.feedback ?? true
-    readonly property string feedbackFile: {
+    readonly property string customFeedback: {
         const f = Config.data.audio?.feedback_sound ?? "";
-        if (f)
-            return f.startsWith("~/") ? (Quickshell.env("HOME") ?? "") + f.slice(1) : f;
-        return Quickshell.shellPath("assets/sounds/volume.wav");
+        return f.startsWith("~/") ? (Quickshell.env("HOME") ?? "") + f.slice(1) : f;
     }
+    // grimshell's own: a ceramic keycap click, four takes so quick repeats
+    // don't sound mechanical (never the same one twice in a row)
+    property int lastTake: 0
     function feedback() {
         if (!feedbackOn || muted || !sink)
             return;
+        let file = customFeedback;
+        if (!file) {
+            let take = 1 + Math.floor(Math.random() * 4);
+            if (take === lastTake)
+                take = take % 4 + 1;
+            lastTake = take;
+            file = Quickshell.shellPath(`assets/sounds/key-${take}.wav`);
+        }
         blip.running = false;
+        blip.command = ["pw-play", "--media-role", "Notification", file];
         blip.running = true;
     }
     Process {
         id: blip
-        command: ["pw-play", "--media-role", "Notification", root.feedbackFile]
     }
 
     function setVolume(v: real) {
