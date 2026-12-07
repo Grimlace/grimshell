@@ -58,13 +58,22 @@ RowLayout {
         font.weight: Font.DemiBold
     }
 
+    // niri's own screenshot tool, through its CLI (fills in the options each
+    // niri version expects); after the panel has slid away so it isn't in it
     IconButton {
         icon: "screenshot_region"
         tooltip: "Screenshot (right: whole screen)"
         onClicked: b => {
+            shot.whole = b === "right";
             Shell.close();
-            Niri.action(b === "right" ? { ScreenshotScreen: {} } : { Screenshot: {} });
+            shot.restart();
         }
+    }
+    Timer {
+        id: shot
+        property bool whole: false
+        interval: Theme.durSlow * 1.2 + 120
+        onTriggered: Quickshell.execDetached(["niri", "msg", "action", whole ? "screenshot-screen" : "screenshot"])
     }
     Rectangle {
         implicitWidth: 1
