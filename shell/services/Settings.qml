@@ -71,7 +71,7 @@ Singleton {
     }
     Timer {
         id: flush
-        interval: 350
+        interval: 150
         onTriggered: {
             for (const p in root.unsent)
                 Config.send({ type: "settings_set", path: p.split("."), value: root.unsent[p] });

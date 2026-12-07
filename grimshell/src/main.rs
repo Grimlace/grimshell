@@ -169,16 +169,16 @@ fn daemon(paths: Paths) -> Result<()> {
             }
         }
     })?;
+    // Make the folder so it can be watched from the start: the settings GUI
+    // creates settings.lua in it later, and that has to reload live. An empty
+    // folder still means "all defaults".
+    if !paths.config.is_dir() {
+        if let Err(e) = std::fs::create_dir_all(&paths.config) {
+            log("warn", format!("creating {}: {e}", paths.config.display()));
+        }
+    }
     if paths.config.is_dir() {
         watcher.watch(&paths.config, notify::RecursiveMode::Recursive)?;
-    } else {
-        log(
-            "info",
-            format!(
-                "{} does not exist, using defaults (run `grimshell init`)",
-                paths.config.display()
-            ),
-        );
     }
 
     let mut runtime: Option<Runtime> = None;
