@@ -69,12 +69,15 @@ PanelWindow {
         height: Math.min(main.implicitHeight, win.cfg.height ?? Infinity, win.height - win.gap * 2)
         anchors.top: parent.top
         anchors.topMargin: win.gap
-        x: win.width - width - win.gap + (win.wanted ? 0 : 56)
+        // only the slide is animated, not x: on the first open the window's
+        // width goes 0 -> screen width, which would fly the card in from the left
+        property real slide: win.wanted ? 0 : 56
+        x: win.width - width - win.gap + slide
         opacity: win.wanted ? 1 : 0
         scale: win.wanted ? 1 : 0.985
         transformOrigin: Item.TopRight
 
-        Behavior on x {
+        Behavior on slide {
             NumberAnimation {
                 duration: Theme.durSlow * 1.2
                 easing.type: Theme.springEasing

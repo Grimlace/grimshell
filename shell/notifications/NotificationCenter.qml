@@ -45,12 +45,14 @@ PanelWindow {
         height: Math.min(main.implicitHeight, win.height - win.gap * 2)
         anchors.top: parent.top
         anchors.topMargin: win.gap
-        x: win.width - width - win.gap + (win.wanted ? 0 : 56)
+        // animate the slide, not x (see ControlCenter)
+        property real slide: win.wanted ? 0 : 56
+        x: win.width - width - win.gap + slide
         opacity: win.wanted ? 1 : 0
         scale: win.wanted ? 1 : 0.985
         transformOrigin: Item.TopRight
 
-        Behavior on x {
+        Behavior on slide {
             NumberAnimation {
                 duration: Theme.durSlow * 1.2
                 easing.type: Theme.springEasing
