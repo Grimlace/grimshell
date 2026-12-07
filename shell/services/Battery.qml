@@ -84,15 +84,15 @@ Singleton {
         // only the highest new step shows (starting at 12% doesn't fire all of them)
         stage = want;
         if (want === 1) {
-            notify(false, "Battery low", `${p}% left. Plug in soon.`, "battery-low");
+            notify(false, "Battery low", `${p}% left. Plug in soon.`, "symbol:battery_3_bar");
         } else if (want === 2) {
-            persistent.show("Battery critically low", `${p}% left. Plug in now.`);
+            persistent.show("Battery critically low", `${p}% left. Plug in now.`, "symbol:battery_alert");
         } else if (want === 3) {
             // the critical one still open: leave it; closed: a new one
             if (!persistent.open)
-                persistent.show("Battery almost empty", `${p}% left. Plug in now, or save your work.`);
+                persistent.show("Battery almost empty", `${p}% left. Plug in now, or save your work.`, "symbol:battery_very_low");
         } else if (want === 4) {
-            notify(true, "Suspending to save your work", `${p}% left. Plug in to cancel.`, "battery-empty");
+            notify(true, "Suspending to save your work", `${p}% left. Plug in to cancel.`, "symbol:bedtime");
             suspendTimer.restart();
         }
     }
@@ -111,8 +111,8 @@ Singleton {
     QtObject {
         id: persistent
         readonly property bool open: proc.running
-        function show(title: string, body: string) {
-            proc.command = ["notify-send", "--wait", "-a", "Battery", "-i", "battery-caution", "-u", "critical", title, body];
+        function show(title: string, body: string, icon: string) {
+            proc.command = ["notify-send", "--wait", "-a", "Battery", "-i", icon, "-u", "critical", title, body];
             proc.running = true;
         }
         function close() {

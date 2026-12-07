@@ -19,9 +19,18 @@ Item {
     readonly property bool hovered: hover.hovered
     readonly property bool critical: entry.urgency === "critical"
     readonly property var buttons: entry.actions.filter(a => a.id !== "default" && a.text !== "")
+    // "-i symbol:<name>" (notify-send): a Material Symbol in theme colours
+    // instead of an icon-theme image, e.g. symbol:battery_alert
+    // (libnotify may pass -i as the image instead of the app icon: check both)
+    readonly property string symbol: {
+        const m = /symbol:([A-Za-z0-9_]+)/.exec(`${entry.appIcon ?? ""} ${entry.image ?? ""}`);
+        return m ? m[1] : "";
+    }
+    // the image, unless it is just the symbol name echoed back by the sender
+    readonly property string image: symbol ? "" : (entry.image ?? "")
     readonly property string iconSource: {
         const i = entry.appIcon;
-        if (!i)
+        if (!i || symbol)
             return "";
         if (i.startsWith("/") || i.startsWith("file:") || i.startsWith("image:"))
             return i.startsWith("/") ? "file://" + i : i;
@@ -92,10 +101,10 @@ Item {
                 anchors.fill: parent
                 radius: 10
                 color: Theme.surface
-                visible: card.entry.image !== ""
+                visible: card.image !== ""
                 Image {
                     anchors.fill: parent
-                    source: card.entry.image
+                    source: card.image
                     fillMode: Image.PreserveAspectCrop
                     sourceSize: Qt.size(72, 72)
                     asynchronous: true
@@ -104,8 +113,8 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 radius: 10
-                visible: card.entry.image === ""
-                color: card.critical ? Qt.alpha(Theme.error, 0.16) : Theme.surface
+                visible: card.image === ""
+                color: card.critical ? Qt.alpha(Theme.error, 0.16) : card.symbol ? Theme.accentSoft : Theme.surface
                 ThemedIcon {
                     anchors.centerIn: parent
                     implicitSize: 22
@@ -115,14 +124,15 @@ Item {
                 MaterialIcon {
                     anchors.centerIn: parent
                     visible: card.iconSource === ""
-                    icon: card.critical ? "priority_high" : "notifications"
-                    size: 20
-                    color: card.critical ? Theme.error : Theme.ink
+                    icon: card.symbol || (card.critical ? "priority_high" : "notifications")
+                    size: card.symbol ? 22 : 20
+                    filled: card.symbol !== ""
+                    color: card.critical ? Theme.error : card.symbol ? Theme.primary : Theme.ink
                 }
             }
             // small app badge over an image
             ThemedIcon {
-                visible: card.entry.image !== "" && card.iconSource !== ""
+                visible: card.image !== "" && card.iconSource !== ""
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 anchors.margins: -3
